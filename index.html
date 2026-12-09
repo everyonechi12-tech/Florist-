@@ -1,0 +1,2462 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bloom & Soft — Florist & Buket Estetik</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Playfair Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons untuk ikon yang lembut dan modern -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        serif: ['"Playfair Display"', 'serif'],
+                    },
+                    colors: {
+                        pastel: {
+                            cream: '#FDFBF7',
+                            ivory: '#F7F3EB',
+                            pink: '#F9E6EA',
+                            pinkDark: '#E598A8',
+                            rose: '#D67A8E',
+                            sage: '#E7EFE8',
+                            sageDark: '#7C9A82',
+                            lavender: '#EFEBF7',
+                            lavenderDark: '#9A8CC2',
+                            text: '#3D373B',
+                            muted: '#7A7177'
+                        }
+                    },
+                    boxShadow: {
+                        'soft': '0 10px 30px -5px rgba(214, 122, 142, 0.12)',
+                        'card': '0 4px 20px -2px rgba(61, 55, 59, 0.05)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar lembut */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FDFBF7;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #E598A8;
+            border-radius: 999px;
+        }
+        /* Animasi halus untuk modal & toast */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-up {
+            animation: fadeUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        /* Sembunyikan scrollbar horizontal pada kategori */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-pastel-cream text-pastel-text antialiased selection:bg-pastel-pink selection:text-pastel-rose pb-24 md:pb-12">
+
+    <!-- ==================== HEADER (DESKTOP & MOBILE TOP BAR) ==================== -->
+    <header class="sticky top-0 z-30 bg-pastel-cream/90 backdrop-blur-md border-b border-pastel-pink/60">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 md:h-20 flex items-center justify-between">
+            <!-- Brand Logo -->
+            <a href="#" onclick="switchTab('home')" class="flex items-center gap-2.5 group">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-pastel-pink to-pastel-lavender flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+                    <i class="ph-fill ph-flower-lotus text-2xl text-pastel-rose"></i>
+                </div>
+                <div>
+                    <span class="font-serif text-xl md:text-2xl font-bold tracking-tight text-pastel-text block leading-none">Bloom & Soft</span>
+                    <span class="text-[11px] text-pastel-muted tracking-wider uppercase font-medium">Artisan Florist</span>
+                </div>
+            </a>
+
+            <!-- Navigasi Desktop (Tersembunyi di HP) -->
+            <nav class="hidden md:flex items-center gap-6 text-sm font-medium">
+                <button onclick="switchTab('home')" id="nav-desk-home" class="text-pastel-rose font-semibold transition-colors">Beranda</button>
+                <button onclick="scrollToCatalog()" class="text-pastel-muted hover:text-pastel-rose transition-colors">Katalog Bunga</button>
+                <button onclick="switchTab('favorites')" id="nav-desk-favorites" class="text-pastel-muted hover:text-pastel-rose transition-colors flex items-center gap-1.5">
+                    Favorit
+                    <span id="desk-fav-badge" class="hidden px-1.5 py-0.5 text-[10px] bg-pastel-pink text-pastel-rose rounded-full font-bold">0</span>
+                </button>
+                <button onclick="switchTab('orders')" id="nav-desk-orders" class="text-pastel-muted hover:text-pastel-rose transition-colors flex items-center gap-1.5">
+                    Pesanan Saya
+                    <span id="desk-order-badge" class="hidden px-1.5 py-0.5 text-[10px] bg-pastel-sage text-pastel-sageDark rounded-full font-bold">0</span>
+                </button>
+                <button onclick="switchTab('admin')" id="nav-desk-admin" class="text-pastel-muted hover:text-pastel-rose transition-colors flex items-center gap-1.5">
+                    <i class="ph-bold ph-storefront"></i>
+                    <span>Kelola Toko</span>
+                    <span id="desk-admin-badge" class="hidden px-1.5 py-0.5 text-[10px] bg-pastel-lavender text-pastel-lavenderDark rounded-full font-bold">0</span>
+                </button>
+                <button onclick="openInfoModal()" class="text-pastel-muted hover:text-pastel-rose transition-colors">Bantuan</button>
+            </nav>
+
+            <!-- Tombol Keranjang & Status Koneksi Header -->
+            <div class="flex items-center gap-2">
+                <div id="sync-status-pill" onclick="forceManualSync()" title="Ketuk untuk menyegarkan data pesanan dari semua pembeli" class="cursor-pointer flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-pastel-sage/70 text-pastel-sageDark text-[10px] sm:text-[11px] font-semibold">
+                    <span id="sync-dot" class="w-2 h-2 rounded-full bg-pastel-sageDark animate-pulse"></span>
+                    <span id="sync-label">Menghubungkan...</span>
+                </div>
+                <button onclick="openCart()" class="relative p-2.5 md:px-4 md:py-2.5 rounded-2xl bg-pastel-pink/70 hover:bg-pastel-pink text-pastel-rose transition-all flex items-center gap-2 shadow-sm active:scale-95">
+                    <i class="ph-bold ph-shopping-bag text-xl"></i>
+                    <span class="hidden md:inline text-sm font-semibold">Keranjang</span>
+                    <span id="header-cart-badge" class="absolute -top-1.5 -right-1.5 md:static md:ml-1 min-w-[20px] h-5 px-1.5 rounded-full bg-pastel-rose text-white text-xs font-bold flex items-center justify-center shadow-sm">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN VIEW: BERANDA & KATALOG ==================== -->
+    <main id="view-home" class="max-w-6xl mx-auto px-4 sm:px-6 pt-5 md:pt-8 space-y-8">
+        
+        <!-- Hero Banner Promosi -->
+        <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-pastel-pink via-pastel-ivory to-pastel-lavender p-6 sm:p-8 md:p-12 shadow-soft border border-white">
+            <!-- Dekorasi Latar Belakang Lembut -->
+            <div class="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-pastel-pinkDark/15 blur-2xl pointer-events-none"></div>
+            <div class="absolute -left-10 -bottom-10 w-44 h-44 rounded-full bg-pastel-sageDark/15 blur-2xl pointer-events-none"></div>
+
+            <div class="relative z-10 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                <div class="md:col-span-7 space-y-4 text-center md:text-left">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/80 backdrop-blur-sm text-pastel-rose text-xs font-semibold shadow-sm">
+                        <i class="ph-fill ph-sparkle"></i>
+                        <span>Gratis Kartu Ucapan & Pita Satin</span>
+                    </div>
+                    <h1 class="font-serif text-3xl sm:text-4xl md:text-5xl font-bold text-pastel-text leading-tight">
+                        Sampaikan Rasa Sayang Lewat <span class="text-pastel-rose italic">Kelopak Lembut</span>
+                    </h1>
+                    <p class="text-sm sm:text-base text-pastel-muted max-w-lg mx-auto md:mx-0 leading-relaxed">
+                        Rangkaian bunga segar pilihan dengan nuansa warna pastel yang menenangkan. Cocok untuk wisuda, ulang tahun, hingga kejutan manis hari ini.
+                    </p>
+                    <div class="pt-2 flex flex-wrap items-center justify-center md:justify-start gap-3">
+                        <button onclick="scrollToCatalog()" class="px-6 py-3 rounded-2xl bg-pastel-rose hover:bg-pastel-pinkDark text-white font-semibold text-sm shadow-md shadow-pastel-rose/25 transition-all active:scale-95 flex items-center gap-2">
+                            <span>Jelajahi 14 Koleksi</span>
+                            <i class="ph-bold ph-arrow-down-right"></i>
+                        </button>
+                        <button onclick="switchTab('favorites')" class="px-5 py-3 rounded-2xl bg-white/80 hover:bg-white text-pastel-text font-semibold text-sm transition-all border border-pastel-pink/50 flex items-center gap-1.5">
+                            <i class="ph-fill ph-heart text-pastel-rose"></i>
+                            <span>Favorit Saya</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Ilustrasi Hero -->
+                <div class="md:col-span-5 flex justify-center">
+                    <div class="relative w-56 h-56 sm:w-64 sm:h-64 md:w-72 md:h-72 rounded-[2.5rem] bg-white/70 p-3 shadow-soft rotate-2 hover:rotate-0 transition-transform duration-500">
+                        <img src="https://images.unsplash.com/photo-1563241527-3004b7be0ffd?auto=format&fit=crop&w=600&q=80" 
+                             alt="Buket Bunga Pastel Bloom & Soft" 
+                             onerror="this.onerror=null; this.src=getFlowerFallbackSVG('Pastel Bouquet', '#F9E6EA', '#D67A8E');"
+                             class="w-full h-full object-cover rounded-[2rem]">
+                        <!-- Floating Badge -->
+                        <div class="absolute -bottom-3 -left-3 bg-white px-4 py-2 rounded-2xl shadow-card border border-pastel-sage flex items-center gap-2">
+                            <div class="w-8 h-8 rounded-xl bg-pastel-sage flex items-center justify-center text-pastel-sageDark">
+                                <i class="ph-fill ph-leaf text-lg"></i>
+                            </div>
+                            <div class="text-left">
+                                <p class="text-[11px] text-pastel-muted leading-none">Bunga Segar</p>
+                                <p class="text-xs font-bold text-pastel-text">Dirangkai Hari Ini</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pencarian & Filter Kategori -->
+        <section id="catalog-section" class="space-y-4 pt-2">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="font-serif text-2xl font-bold text-pastel-text">Koleksi Pilihan</h2>
+                    <p class="text-xs sm:text-sm text-pastel-muted">Pilih kategori sesuai momen spesialmu</p>
+                </div>
+
+                <!-- Kolom Pencarian -->
+                <div class="relative w-full sm:w-72">
+                    <i class="ph ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-pastel-muted text-lg"></i>
+                    <input type="text" id="search-input" oninput="filterProducts()" placeholder="Cari mawar, tulip, wisuda..." 
+                           class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white border border-pastel-pink focus:outline-none focus:border-pastel-rose focus:ring-2 focus:ring-pastel-pink/50 text-sm transition-all shadow-sm">
+                </div>
+            </div>
+
+            <!-- Filter Kategori (Horizontal Scroll di HP) -->
+            <div id="category-filters" class="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-1">
+                <!-- Diisi via JavaScript -->
+            </div>
+        </section>
+
+        <!-- Grid Katalog Produk -->
+        <section>
+            <div id="product-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-6">
+                <!-- Kartu produk dirender oleh JS -->
+            </div>
+
+            <!-- State Kosong jika pencarian tidak ditemukan -->
+            <div id="empty-search" class="hidden text-center py-12 px-4 bg-white rounded-3xl border border-pastel-pink/50">
+                <div class="w-16 h-16 mx-auto rounded-full bg-pastel-pink/50 flex items-center justify-center text-pastel-rose mb-3">
+                    <i class="ph ph-flower text-3xl"></i>
+                </div>
+                <h3 class="font-serif text-lg font-bold text-pastel-text">Bunga tidak ditemukan</h3>
+                <p class="text-sm text-pastel-muted mt-1">Coba gunakan kata kunci lain atau pilih kategori "Semua".</p>
+                <button onclick="resetFilters()" class="mt-4 px-5 py-2 rounded-xl bg-pastel-pink text-pastel-rose text-xs font-semibold hover:bg-pastel-rose hover:text-white transition-colors">
+                    Tampilkan Semua Bunga
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== VIEW: FAVORIT / WISHLIST ==================== -->
+    <main id="view-favorites" class="hidden max-w-6xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="font-serif text-2xl sm:text-3xl font-bold text-pastel-text">Bunga Favorit Saya</h1>
+                <p class="text-xs sm:text-sm text-pastel-muted">Simpan rangkaian bunga impianmu untuk dipesan kapan saja</p>
+            </div>
+            <button onclick="switchTab('home')" class="text-xs sm:text-sm font-semibold text-pastel-rose hover:underline flex items-center gap-1">
+                <i class="ph-bold ph-arrow-left"></i> Kembali ke Katalog
+            </button>
+        </div>
+
+        <div id="favorites-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-6">
+            <!-- Kartu favorit dirender via JS -->
+        </div>
+
+        <div id="empty-favorites" class="hidden bg-white rounded-3xl p-10 text-center border border-pastel-pink/50 space-y-3">
+            <div class="w-16 h-16 mx-auto rounded-full bg-pastel-pink/60 flex items-center justify-center text-pastel-rose">
+                <i class="ph ph-heart text-3xl"></i>
+            </div>
+            <h3 class="font-serif text-lg font-bold text-pastel-text">Belum Ada Bunga Favorit</h3>
+            <p class="text-xs text-pastel-muted max-w-xs mx-auto">Tekan ikon hati pada produk bunga yang kamu sukai untuk menyimpannya di sini.</p>
+            <button onclick="switchTab('home')" class="mt-2 px-5 py-2.5 rounded-2xl bg-pastel-rose text-white text-xs font-semibold">
+                Jelajahi Katalog Bunga
+            </button>
+        </div>
+    </main>
+
+    <!-- ==================== VIEW: RIWAYAT PESANAN SAYA ==================== -->
+    <main id="view-orders" class="hidden max-w-3xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <h1 class="font-serif text-2xl sm:text-3xl font-bold text-pastel-text">Semua Pesanan Masuk</h1>
+                <p class="text-xs sm:text-sm text-pastel-muted">Daftar nama pemesan & seluruh pesanan tercatat otomatis secara real-time</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="forceManualSync()" class="px-3 py-2 rounded-xl bg-pastel-sage/80 hover:bg-pastel-sage text-pastel-sageDark text-xs font-semibold flex items-center gap-1 transition-colors">
+                    <i class="ph-bold ph-arrows-clockwise"></i> Segarkan
+                </button>
+                <button onclick="switchTab('admin')" class="px-3.5 py-2 rounded-xl bg-pastel-lavender/70 hover:bg-pastel-lavender text-pastel-lavenderDark text-xs font-semibold flex items-center gap-1.5 transition-colors">
+                    <i class="ph-bold ph-storefront"></i> Mode Toko
+                </button>
+                <button onclick="switchTab('home')" class="text-xs sm:text-sm font-semibold text-pastel-rose hover:underline flex items-center gap-1">
+                    <i class="ph-bold ph-plus"></i> Pesan Lagi
+                </button>
+            </div>
+        </div>
+
+        <!-- Ringkasan Otomatis Nama-Nama Pemesan -->
+        <div id="orders-customer-names-bar" class="hidden bg-white rounded-3xl p-4 border border-pastel-pink/60 shadow-2xs space-y-2">
+            <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-pastel-text flex items-center gap-1.5">
+                    <i class="ph-fill ph-users text-pastel-rose text-base"></i>
+                    <span>Daftar Nama yang Sudah Memesan (Otomatis)</span>
+                </span>
+                <span id="orders-customer-count" class="px-2.5 py-0.5 rounded-full bg-pastel-pink/60 text-pastel-rose text-[10px] font-bold">0 Orang</span>
+            </div>
+            <div id="orders-customer-chips" class="flex flex-wrap gap-1.5">
+                <!-- Diisi otomatis oleh JS -->
+            </div>
+        </div>
+
+        <div id="orders-list" class="space-y-4">
+            <!-- Daftar pesanan dirender via JS -->
+        </div>
+    </main>
+
+    <!-- ==================== VIEW: KELOLA PESANAN (MODE TOKO / ADMIN) ==================== -->
+    <main id="view-admin" class="hidden max-w-5xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
+        <!-- Header Mode Toko -->
+        <div class="bg-gradient-to-r from-pastel-lavender via-white to-pastel-pink/50 rounded-3xl p-5 sm:p-7 border border-white shadow-soft flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-pastel-lavenderDark text-[11px] font-bold shadow-2xs">
+                    <i class="ph-fill ph-storefront"></i>
+                    <span>Panel Pemilik Toko (Auto-Sync Semua Pembeli)</span>
+                </div>
+                <h1 class="font-serif text-2xl sm:text-3xl font-bold text-pastel-text">Kelola Semua Pesanan</h1>
+                <p class="text-xs sm:text-sm text-pastel-muted">Semua pesanan pelanggan dari HP maupun laptop langsung masuk dan terisi otomatis di sini.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <button onclick="forceManualSync()" class="px-3.5 py-2.5 rounded-2xl bg-pastel-sage/80 hover:bg-pastel-sage text-pastel-sageDark text-xs font-bold shadow-2xs flex items-center gap-1.5 transition-all active:scale-95">
+                    <i class="ph-bold ph-arrows-clockwise text-base"></i>
+                    <span>Segarkan</span>
+                </button>
+                <button onclick="exportOrdersSummary()" class="px-4 py-2.5 rounded-2xl bg-white hover:bg-pastel-ivory text-pastel-text border border-pastel-pink text-xs font-bold shadow-2xs flex items-center gap-1.5 transition-all active:scale-95">
+                    <i class="ph-bold ph-copy text-pastel-rose text-base"></i>
+                    <span>Salin Rekap Pesanan</span>
+                </button>
+                <button onclick="switchTab('home')" class="px-4 py-2.5 rounded-2xl bg-pastel-rose hover:bg-pastel-pinkDark text-white text-xs font-bold shadow-sm flex items-center gap-1.5 transition-all">
+                    <i class="ph-bold ph-arrow-left"></i>
+                    <span>Katalog</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Ringkasan Statistik Toko -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4" id="admin-stats">
+            <!-- Diisi otomatis via JS -->
+        </div>
+
+        <!-- Filter Status Pesanan untuk Pemilik Toko -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="admin-status-filters">
+                <!-- Filter pill dirender via JS -->
+            </div>
+            <div class="relative w-full sm:w-64">
+                <i class="ph ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-pastel-muted text-base"></i>
+                <input type="text" id="admin-search-input" oninput="renderAdminOrders()" placeholder="Cari kode BLM / nama..." 
+                       class="w-full pl-9 pr-3.5 py-2 rounded-2xl bg-white border border-pastel-pink focus:outline-none focus:border-pastel-rose text-xs shadow-2xs">
+            </div>
+        </div>
+
+        <!-- Daftar Semua Pesanan Masuk -->
+        <div id="admin-orders-list" class="space-y-4">
+            <!-- Kartu pesanan admin dirender via JS -->
+        </div>
+    </main>
+
+    <!-- ==================== BOTTOM NAVIGATION BAR (KHUSUS MOBILE) ==================== -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-pastel-pink/70 px-1 py-2 flex items-center justify-around shadow-[0_-4px_20px_rgba(0,0,0,0.03)]">
+        <button onclick="switchTab('home')" id="nav-mob-home" class="flex flex-col items-center gap-1 p-1.5 rounded-xl text-pastel-rose transition-colors">
+            <i class="ph-fill ph-house text-xl"></i>
+            <span class="text-[10px] font-semibold">Beranda</span>
+        </button>
+
+        <button onclick="switchTab('favorites')" id="nav-mob-favorites" class="relative flex flex-col items-center gap-1 p-1.5 rounded-xl text-pastel-muted hover:text-pastel-rose transition-colors">
+            <div class="relative">
+                <i class="ph ph-heart text-xl"></i>
+                <span id="mob-fav-badge" class="hidden absolute -top-1 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-pastel-pinkDark text-white text-[10px] font-bold flex items-center justify-center">0</span>
+            </div>
+            <span class="text-[10px] font-medium">Favorit</span>
+        </button>
+
+        <button onclick="openCart()" class="relative flex flex-col items-center gap-1 p-1.5 rounded-xl text-pastel-muted hover:text-pastel-rose transition-colors">
+            <div class="relative">
+                <i class="ph ph-shopping-bag text-xl"></i>
+                <span id="mob-cart-badge" class="hidden absolute -top-1 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-pastel-rose text-white text-[10px] font-bold flex items-center justify-center">0</span>
+            </div>
+            <span class="text-[10px] font-medium">Keranjang</span>
+        </button>
+
+        <button onclick="switchTab('orders')" id="nav-mob-orders" class="relative flex flex-col items-center gap-1 p-1.5 rounded-xl text-pastel-muted hover:text-pastel-rose transition-colors">
+            <div class="relative">
+                <i class="ph ph-receipt text-xl"></i>
+                <span id="mob-order-dot" class="hidden absolute top-0 right-0 w-2 h-2 rounded-full bg-pastel-sageDark"></span>
+            </div>
+            <span class="text-[10px] font-medium">Pesanan</span>
+        </button>
+
+        <button onclick="switchTab('admin')" id="nav-mob-admin" class="relative flex flex-col items-center gap-1 p-1.5 rounded-xl text-pastel-muted hover:text-pastel-rose transition-colors">
+            <div class="relative">
+                <i class="ph ph-storefront text-xl"></i>
+                <span id="mob-admin-dot" class="hidden absolute top-0 right-0 w-2 h-2 rounded-full bg-pastel-lavenderDark"></span>
+            </div>
+            <span class="text-[10px] font-medium">Toko</span>
+        </button>
+    </nav>
+
+    <!-- ==================== MODAL DETAIL PRODUK & PILIH UKURAN ==================== -->
+    <div id="product-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-pastel-text/40 backdrop-blur-xs p-0 sm:p-4">
+        <div class="bg-pastel-cream w-full max-w-lg rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl animate-fade-up max-h-[92vh] flex flex-col">
+            <!-- Gambar Produk -->
+            <div class="relative h-60 sm:h-68 bg-pastel-pink/30 shrink-0">
+                <img id="modal-img" src="" alt="Detail Bunga" class="w-full h-full object-cover">
+                <button onclick="closeProductModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/90 backdrop-blur-sm text-pastel-text flex items-center justify-center shadow-md hover:bg-pastel-rose hover:text-white transition-colors">
+                    <i class="ph-bold ph-x text-lg"></i>
+                </button>
+                <button id="modal-fav-btn" class="absolute top-4 left-4 w-9 h-9 rounded-full bg-white/90 backdrop-blur-sm text-pastel-rose flex items-center justify-center shadow-md hover:scale-105 transition-transform">
+                    <i id="modal-fav-icon" class="ph ph-heart text-lg"></i>
+                </button>
+                <span id="modal-category" class="absolute bottom-4 left-4 px-3 py-1 rounded-full bg-white/90 backdrop-blur-sm text-xs font-semibold text-pastel-rose shadow-sm">
+                    Kategori
+                </span>
+            </div>
+
+            <!-- Konten Detail -->
+            <div class="p-5 sm:p-6 overflow-y-auto space-y-4">
+                <div class="flex items-start justify-between gap-4">
+                    <div>
+                        <h3 id="modal-title" class="font-serif text-2xl font-bold text-pastel-text">Nama Bunga</h3>
+                        <p id="modal-price" class="text-lg font-bold text-pastel-rose mt-1">Rp 0</p>
+                    </div>
+                    <div class="flex items-center gap-1 bg-pastel-sage/70 px-2.5 py-1 rounded-xl text-pastel-sageDark text-xs font-semibold shrink-0">
+                        <i class="ph-fill ph-star text-amber-400"></i>
+                        <span id="modal-rating">4.9</span>
+                    </div>
+                </div>
+
+                <p id="modal-desc" class="text-sm text-pastel-muted leading-relaxed">
+                    Deskripsi lengkap bunga.
+                </p>
+
+                <!-- Pilihan Ukuran Buket -->
+                <div class="space-y-2 pt-1">
+                    <label class="block text-xs font-bold text-pastel-text">Pilih Ukuran Rangkaian:</label>
+                    <div class="grid grid-cols-3 gap-2.5" id="size-selector">
+                        <button type="button" onclick="selectModalSize('Regular')" id="size-btn-Regular" class="p-2.5 rounded-2xl border-2 border-pastel-rose bg-pastel-pink/30 text-center transition-all">
+                            <span class="block text-xs font-bold text-pastel-text">Regular</span>
+                            <span class="block text-[10px] text-pastel-muted">Standar manis</span>
+                        </button>
+                        <button type="button" onclick="selectModalSize('Medium')" id="size-btn-Medium" class="p-2.5 rounded-2xl border border-pastel-pink bg-white text-center transition-all">
+                            <span class="block text-xs font-bold text-pastel-text">Medium</span>
+                            <span class="block text-[10px] text-pastel-rose font-semibold">+Rp 45.000</span>
+                        </button>
+                        <button type="button" onclick="selectModalSize('Large')" id="size-btn-Large" class="p-2.5 rounded-2xl border border-pastel-pink bg-white text-center transition-all">
+                            <span class="block text-xs font-bold text-pastel-text">Large</span>
+                            <span class="block text-[10px] text-pastel-rose font-semibold">+Rp 95.000</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Info Tambahan -->
+                <div class="grid grid-cols-2 gap-3 pt-1">
+                    <div class="p-3 rounded-2xl bg-white border border-pastel-pink/50 flex items-center gap-2.5">
+                        <i class="ph-fill ph-cardholder text-xl text-pastel-lavenderDark"></i>
+                        <div>
+                            <p class="text-[11px] text-pastel-muted">Gratis</p>
+                            <p class="text-xs font-semibold text-pastel-text">Kartu Ucapan</p>
+                        </div>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-white border border-pastel-pink/50 flex items-center gap-2.5">
+                        <i class="ph-fill ph-sparkle text-xl text-pastel-sageDark"></i>
+                        <div>
+                            <p class="text-[11px] text-pastel-muted">Kualitas</p>
+                            <p class="text-xs font-semibold text-pastel-text">Bunga Segar Pilihan</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tombol Aksi Modal -->
+            <div class="p-4 sm:p-5 bg-white border-t border-pastel-pink/50 flex items-center gap-3 shrink-0">
+                <button id="modal-add-btn" class="w-full py-3.5 rounded-2xl bg-pastel-rose hover:bg-pastel-pinkDark text-white font-semibold text-sm shadow-md shadow-pastel-rose/20 transition-all active:scale-98 flex items-center justify-center gap-2">
+                    <i class="ph-bold ph-shopping-bag-open text-lg"></i>
+                    <span id="modal-add-btn-text">Tambah ke Keranjang</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== DRAWER / MODAL KERANJANG & CHECKOUT ==================== -->
+    <div id="cart-modal" class="fixed inset-0 z-50 hidden justify-end bg-pastel-text/40 backdrop-blur-xs">
+        <div class="bg-pastel-cream w-full max-w-md h-full flex flex-col shadow-2xl animate-fade-up">
+            <!-- Header Keranjang -->
+            <div class="px-6 py-4 bg-white border-b border-pastel-pink/60 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-pastel-pink flex items-center justify-center text-pastel-rose">
+                        <i class="ph-fill ph-shopping-bag text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-serif text-lg font-bold text-pastel-text leading-tight">Keranjang & Pembayaran</h3>
+                        <p id="cart-subtitle" class="text-xs text-pastel-muted">0 item dipilih</p>
+                    </div>
+                </div>
+                <button onclick="closeCart()" class="w-9 h-9 rounded-full bg-pastel-ivory hover:bg-pastel-pink text-pastel-text flex items-center justify-center transition-colors">
+                    <i class="ph-bold ph-x text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Isi Keranjang & Form Pemesanan -->
+            <div class="flex-1 overflow-y-auto p-5 space-y-6">
+                <!-- Daftar Item -->
+                <div id="cart-items-container" class="space-y-3">
+                    <!-- Item keranjang dirender JS -->
+                </div>
+
+                <!-- State Keranjang Kosong -->
+                <div id="empty-cart-state" class="hidden text-center py-12 space-y-3">
+                    <div class="w-20 h-20 mx-auto rounded-full bg-pastel-pink/50 flex items-center justify-center text-pastel-rose">
+                        <i class="ph ph-basket text-4xl"></i>
+                    </div>
+                    <h4 class="font-serif text-xl font-bold text-pastel-text">Keranjang Masih Kosong</h4>
+                    <p class="text-xs text-pastel-muted max-w-xs mx-auto">Yuk pilih rangkaian bunga cantik untuk orang tersayang atau dirimu sendiri!</p>
+                    <button onclick="closeCart()" class="mt-2 px-6 py-2.5 rounded-2xl bg-pastel-rose text-white text-xs font-semibold shadow-sm">
+                        Lihat Katalog Bunga
+                    </button>
+                </div>
+
+                <!-- Form Pemesanan & Pembayaran (Muncul jika ada item) -->
+                <form id="checkout-form" onsubmit="handleCheckout(event)" class="hidden space-y-5 pt-4 border-t border-pastel-pink/70">
+                    <!-- Bagian 1: Data Pemesan -->
+                    <div class="space-y-3">
+                        <h4 class="font-serif text-base font-bold text-pastel-text flex items-center gap-2">
+                            <i class="ph-fill ph-user-circle text-pastel-rose"></i>
+                            1. Detail Pemesan & Pengiriman
+                        </h4>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="block text-xs font-semibold text-pastel-text mb-1">Nama Pemesan *</label>
+                                <input type="text" id="cust-name" required placeholder="Contoh: Aulia Putri" 
+                                       class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-pastel-pink focus:outline-none focus:border-pastel-rose text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-pastel-text mb-1">No. WhatsApp *</label>
+                                <input type="tel" id="cust-phone" required placeholder="0812-3456-7890" 
+                                       class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-pastel-pink focus:outline-none focus:border-pastel-rose text-sm">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-pastel-text mb-1">Metode Pengambilan *</label>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="delivery" value="Kurir Instan (Same Day)" checked onchange="updateCartSummary()" class="peer sr-only">
+                                    <div class="p-3 rounded-xl bg-white border border-pastel-pink peer-checked:border-pastel-rose peer-checked:bg-pastel-pink/30 text-center transition-all">
+                                        <i class="ph-fill ph-moped text-lg text-pastel-rose block mb-0.5"></i>
+                                        <span class="text-xs font-semibold block">Kirim Kurir</span>
+                                        <span class="text-[10px] text-pastel-muted">+Rp 15.000</span>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="delivery" value="Ambil di Toko" onchange="updateCartSummary()" class="peer sr-only">
+                                    <div class="p-3 rounded-xl bg-white border border-pastel-pink peer-checked:border-pastel-rose peer-checked:bg-pastel-pink/30 text-center transition-all">
+                                        <i class="ph-fill ph-storefront text-lg text-pastel-sageDark block mb-0.5"></i>
+                                        <span class="text-xs font-semibold block">Ambil di Toko</span>
+                                        <span class="text-[10px] text-pastel-sageDark font-medium">Gratis</span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div id="address-field">
+                            <label class="block text-xs font-semibold text-pastel-text mb-1">Alamat Lengkap Penerima *</label>
+                            <textarea id="cust-address" rows="2" placeholder="Masukkan alamat lengkap beserta patokan..." 
+                                      class="w-full px-3.5 py-2 rounded-xl bg-white border border-pastel-pink focus:outline-none focus:border-pastel-rose text-sm"></textarea>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-pastel-text mb-1">Isi Kartu Ucapan (Gratis)</label>
+                            <textarea id="cust-note" rows="2" placeholder="Selamat wisuda ya! Semoga sukses selalu 🌸" 
+                                      class="w-full px-3.5 py-2 rounded-xl bg-white border border-pastel-pink focus:outline-none focus:border-pastel-rose text-sm"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Bagian 2: Metode Pembayaran -->
+                    <div class="space-y-3 pt-4 border-t border-pastel-pink/70">
+                        <h4 class="font-serif text-base font-bold text-pastel-text flex items-center gap-2">
+                            <i class="ph-fill ph-wallet text-pastel-rose"></i>
+                            2. Pilih Metode Pembayaran
+                        </h4>
+
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <!-- QRIS -->
+                            <label class="cursor-pointer">
+                                <input type="radio" name="payment_method" value="QRIS" checked onchange="updatePaymentDetails()" class="peer sr-only">
+                                <div class="p-3 rounded-2xl bg-white border border-pastel-pink peer-checked:border-pastel-rose peer-checked:bg-pastel-pink/30 flex items-center gap-2.5 transition-all">
+                                    <div class="w-8 h-8 rounded-xl bg-pastel-pink/70 text-pastel-rose flex items-center justify-center shrink-0">
+                                        <i class="ph-bold ph-qr-code text-lg"></i>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <span class="text-xs font-bold block truncate">QRIS Instan</span>
+                                        <span class="text-[10px] text-pastel-muted block truncate">Semua E-Wallet & M-Banking</span>
+                                    </div>
+                                </div>
+                            </label>
+
+                            <!-- Transfer Bank VA -->
+                            <label class="cursor-pointer">
+                                <input type="radio" name="payment_method" value="Transfer Bank (VA)" onchange="updatePaymentDetails()" class="peer sr-only">
+                                <div class="p-3 rounded-2xl bg-white border border-pastel-pink peer-checked:border-pastel-rose peer-checked:bg-pastel-pink/30 flex items-center gap-2.5 transition-all">
+                                    <div class="w-8 h-8 rounded-xl bg-pastel-lavender text-pastel-lavenderDark flex items-center justify-center shrink-0">
+                                        <i class="ph-bold ph-bank text-lg"></i>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <span class="text-xs font-bold block truncate">Transfer Bank</span>
+                                        <span class="text-[10px] text-pastel-muted block truncate">BCA, Mandiri, BRI, BNI</span>
+                                    </div>
+                                </div>
+                            </label>
+
+                            <!-- E-Wallet -->
+                            <label class="cursor-pointer">
+                                <input type="radio" name="payment_method" value="E-Wallet" onchange="updatePaymentDetails()" class="peer sr-only">
+                                <div class="p-3 rounded-2xl bg-white border border-pastel-pink peer-checked:border-pastel-rose peer-checked:bg-pastel-pink/30 flex items-center gap-2.5 transition-all">
+                                    <div class="w-8 h-8 rounded-xl bg-pastel-sage text-pastel-sageDark flex items-center justify-center shrink-0">
+                                        <i class="ph-bold ph-device-mobile-camera text-lg"></i>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <span class="text-xs font-bold block truncate">E-Wallet</span>
+                                        <span class="text-[10px] text-pastel-muted block truncate">GoPay, ShopeePay, OVO, DANA</span>
+                                    </div>
+                                </div>
+                            </label>
+
+                            <!-- COD -->
+                            <label class="cursor-pointer">
+                                <input type="radio" name="payment_method" value="COD (Bayar di Tempat)" onchange="updatePaymentDetails()" class="peer sr-only">
+                                <div class="p-3 rounded-2xl bg-white border border-pastel-pink peer-checked:border-pastel-rose peer-checked:bg-pastel-pink/30 flex items-center gap-2.5 transition-all">
+                                    <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                                        <i class="ph-bold ph-hand-coins text-lg"></i>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <span class="text-xs font-bold block truncate">Bayar di Tempat</span>
+                                        <span class="text-[10px] text-pastel-muted block truncate">COD Kurir Lokal</span>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+
+                        <!-- Panel Instruksi Dinamis Berdasarkan Metode Pembayaran -->
+                        <div id="payment-instruction-box" class="bg-white rounded-2xl p-4 border border-pastel-pink/70 shadow-xs space-y-3">
+                            <!-- Diisi otomatis oleh JavaScript -->
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Footer Total & Tombol Checkout -->
+            <div id="cart-footer" class="hidden p-5 bg-white border-t border-pastel-pink/60 space-y-3 shrink-0">
+                <div class="space-y-1.5 text-xs">
+                    <div class="flex justify-between text-pastel-muted">
+                        <span>Subtotal Bunga</span>
+                        <span id="summary-subtotal">Rp 0</span>
+                    </div>
+                    <div class="flex justify-between text-pastel-muted">
+                        <span>Biaya Pengiriman</span>
+                        <span id="summary-shipping">Rp 15.000</span>
+                    </div>
+                    <div class="flex justify-between text-base font-bold text-pastel-text pt-1.5 border-t border-pastel-ivory">
+                        <span>Total Bayar</span>
+                        <span id="summary-total" class="text-pastel-rose">Rp 0</span>
+                    </div>
+                </div>
+
+                <button type="submit" form="checkout-form" class="w-full py-3.5 rounded-2xl bg-pastel-rose hover:bg-pastel-pinkDark text-white font-semibold text-sm shadow-md shadow-pastel-rose/25 transition-all active:scale-98 flex items-center justify-center gap-2">
+                    <span>Buat Pesanan & Bayar</span>
+                    <i class="ph-bold ph-check-circle text-lg"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL STRUK / KONFIRMASI PESANAN ==================== -->
+    <div id="receipt-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-pastel-text/50 backdrop-blur-xs p-4">
+        <div class="bg-white w-full max-w-md rounded-3xl p-6 sm:p-7 shadow-2xl animate-fade-up text-center space-y-4 relative overflow-hidden max-h-[92vh] overflow-y-auto">
+            <!-- Aksen atas -->
+            <div class="absolute top-0 inset-x-0 h-2 bg-gradient-to-r from-pastel-pinkDark via-pastel-lavenderDark to-pastel-sageDark"></div>
+
+            <div class="w-14 h-14 mx-auto rounded-full bg-pastel-sage flex items-center justify-center text-pastel-sageDark shadow-sm">
+                <i class="ph-fill ph-check-circle text-3xl"></i>
+            </div>
+
+            <div>
+                <span class="px-3 py-1 rounded-full bg-pastel-pink/60 text-pastel-rose text-[11px] font-bold uppercase tracking-wider">Pesanan Tercatat</span>
+                <h3 class="font-serif text-2xl font-bold text-pastel-text mt-1.5">Terima Kasih! 🌸</h3>
+                <p class="text-xs text-pastel-muted mt-1">Simpan bukti pesanan di bawah atau konfirmasi pembayaranmu.</p>
+            </div>
+
+            <!-- Detail Struk -->
+            <div id="receipt-details" class="bg-pastel-cream rounded-2xl p-4 text-left space-y-2.5 border border-pastel-pink/60 text-xs">
+                <!-- Diisi oleh JS -->
+            </div>
+
+            <div id="receipt-pay-action" class="pt-1">
+                <!-- Tombol konfirmasi bayar simulasi jika non-COD -->
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+                <button onclick="closeReceiptAndGoOrders()" class="flex-1 py-3 rounded-2xl bg-pastel-sage text-pastel-sageDark font-semibold text-xs hover:bg-pastel-sageDark hover:text-white transition-colors">
+                    Lihat Pesanan Saya
+                </button>
+                <button onclick="closeReceipt()" class="flex-1 py-3 rounded-2xl bg-pastel-rose text-white font-semibold text-xs hover:bg-pastel-pinkDark transition-colors">
+                    Selesai & Belanja Lagi
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL PANDUAN PEMULA ==================== -->
+    <div id="info-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-pastel-text/40 backdrop-blur-xs p-4">
+        <div class="bg-pastel-cream w-full max-w-md rounded-3xl p-6 shadow-2xl animate-fade-up space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-serif text-xl font-bold text-pastel-text">Panduan Pemesanan & Mode Toko</h3>
+                <button onclick="closeInfoModal()" class="w-8 h-8 rounded-full bg-white text-pastel-text flex items-center justify-center">
+                    <i class="ph-bold ph-x"></i>
+                </button>
+            </div>
+            <div class="space-y-3 text-xs text-pastel-text">
+                <div class="p-3.5 rounded-2xl bg-white flex items-start gap-3 border border-pastel-pink/40">
+                    <span class="w-6 h-6 rounded-full bg-pastel-pink text-pastel-rose font-bold flex items-center justify-center shrink-0">1</span>
+                    <div>
+                        <p class="font-bold">Pilih Bunga & Ukuran Buket</p>
+                        <p class="text-pastel-muted mt-0.5">Klik kartu bunga untuk memilih ukuran <b>Regular, Medium, atau Large</b> sesuai budgetmu.</p>
+                    </div>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-white flex items-start gap-3 border border-pastel-pink/40">
+                    <span class="w-6 h-6 rounded-full bg-pastel-lavender text-pastel-lavenderDark font-bold flex items-center justify-center shrink-0">2</span>
+                    <div>
+                        <p class="font-bold">Pesan & Tercatat Otomatis untuk Semua</p>
+                        <p class="text-pastel-muted mt-0.5">Setiap pesanan tersimpan secara otomatis dan langsung tampil di tab <b>Pesanan Saya</b> maupun <b>Kelola Toko</b>.</p>
+                    </div>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-white flex items-start gap-3 border border-pastel-pink/40">
+                    <span class="w-6 h-6 rounded-full bg-pastel-sage text-pastel-sageDark font-bold flex items-center justify-center shrink-0">3</span>
+                    <div>
+                        <p class="font-bold">Kelola Pesanan di Tab "Kelola Toko"</p>
+                        <p class="text-pastel-muted mt-0.5">Pemilik toko dapat memperbarui status pesanan (<i>Menunggu Pembayaran, Lunas / Diproses, Sedang Dikirim, Selesai</i>) dan menyalin rekap pesanan.</p>
+                    </div>
+                </div>
+            </div>
+            <button onclick="closeInfoModal()" class="w-full py-3 rounded-2xl bg-pastel-rose text-white font-semibold text-xs">
+                Mengerti, Mulai Belanja!
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300">
+        <div class="px-4 py-2.5 rounded-full bg-pastel-text text-white text-xs font-medium shadow-lg flex items-center gap-2">
+            <i class="ph-fill ph-check-circle text-pastel-pinkDark text-base"></i>
+            <span id="toast-message">Ditambahkan ke keranjang</span>
+        </div>
+    </div>
+
+    <!-- ==================== FIREBASE REAL-TIME SYNC MODULE ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Ruang sinkronisasi global otomatis berdasarkan domain website (misal: min734-svg-github-io)
+        const hostSlug = (window.location.hostname || 'bloom-soft-public').replace(/[^a-zA-Z0-9]/g, '-').toLowerCase();
+        const appId = typeof __app_id !== 'undefined' ? __app_id : `bloom-soft-${hostSlug}`;
+        const PUBLIC_SYNC_URL = `https://kvdb.io/A9xK2mP7qR4wL8vN3zT6yB/bloom_orders_${hostSlug}`;
+
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let firebaseReady = false;
+        let relayReady = false;
+
+        function setSyncBadge(online, labelText) {
+            const pill = document.getElementById('sync-status-pill');
+            const dot = document.getElementById('sync-dot');
+            const label = document.getElementById('sync-label');
+            if (!pill || !dot || !label) return;
+
+            pill.classList.remove('hidden');
+            if (online) {
+                pill.className = "cursor-pointer flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-pastel-sage/80 text-pastel-sageDark text-[10px] sm:text-[11px] font-semibold";
+                dot.className = "w-2 h-2 rounded-full bg-pastel-sageDark";
+            } else {
+                pill.className = "cursor-pointer flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-pastel-ivory text-pastel-muted text-[10px] sm:text-[11px] font-semibold border border-pastel-pink/60";
+                dot.className = "w-2 h-2 rounded-full bg-amber-400";
+            }
+            label.textContent = labelText;
+        }
+
+        async function pullPublicOrders() {
+            try {
+                const res = await fetch(PUBLIC_SYNC_URL, { method: 'GET', cache: 'no-store' });
+                if (res.status === 404) {
+                    relayReady = true;
+                    setSyncBadge(true, "Online • Semua Pembeli");
+                    return [];
+                }
+                if (!res.ok) return null;
+                const raw = await res.text();
+                relayReady = true;
+                setSyncBadge(true, "Online • Semua Pembeli");
+                if (!raw) return [];
+                const parsed = JSON.parse(raw);
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+                return null;
+            }
+        }
+
+        async function pushPublicOrders(orderArray) {
+            try {
+                const res = await fetch(PUBLIC_SYNC_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(orderArray)
+                });
+                if (res.ok) {
+                    relayReady = true;
+                    setSyncBadge(true, "Online • Semua Pembeli");
+                    return true;
+                }
+                return false;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        // Jembatan fungsi Cloud untuk diakses oleh script utama
+        window.CloudStore = {
+            isOnline: () => (firebaseReady && db !== null && currentUser !== null) || relayReady,
+            syncNow: async () => {
+                if (!firebaseReady) {
+                    const remote = await pullPublicOrders();
+                    if (Array.isArray(remote) && typeof window.mergeRemoteOrders === 'function') {
+                        window.mergeRemoteOrders(remote);
+                    }
+                }
+            },
+            saveOrder: async (orderObj, fullOrdersList) => {
+                if (firebaseReady && db && currentUser) {
+                    try {
+                        const orderRef = doc(db, 'artifacts', appId, 'public', 'data', 'orders', orderObj.id);
+                        await setDoc(orderRef, {
+                            ...orderObj,
+                            itemsJson: JSON.stringify(orderObj.items),
+                            createdAtMs: orderObj.createdAtMs || Date.now()
+                        });
+                        return true;
+                    } catch (err) {
+                        console.error("Gagal menyimpan pesanan ke Firebase:", err);
+                    }
+                }
+                const latestRemote = await pullPublicOrders();
+                const map = new Map();
+                (Array.isArray(latestRemote) ? latestRemote : []).forEach(o => map.set(o.id, o));
+                (Array.isArray(fullOrdersList) ? fullOrdersList : [orderObj]).forEach(o => map.set(o.id, o));
+                const combined = Array.from(map.values()).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+                return await pushPublicOrders(combined);
+            },
+            updateOrder: async (orderId, patchData, fullOrdersList) => {
+                if (firebaseReady && db && currentUser) {
+                    try {
+                        const orderRef = doc(db, 'artifacts', appId, 'public', 'data', 'orders', orderId);
+                        await updateDoc(orderRef, patchData);
+                        return true;
+                    } catch (err) {
+                        console.error("Gagal memperbarui status pesanan:", err);
+                    }
+                }
+                const latestRemote = await pullPublicOrders();
+                const base = Array.isArray(latestRemote) && latestRemote.length > 0 ? latestRemote : (fullOrdersList || []);
+                const updated = base.map(o => o.id === orderId ? { ...o, ...patchData } : o);
+                return await pushPublicOrders(updated);
+            },
+            deleteOrder: async (orderId, fullOrdersList) => {
+                if (firebaseReady && db && currentUser) {
+                    try {
+                        const orderRef = doc(db, 'artifacts', appId, 'public', 'data', 'orders', orderId);
+                        await deleteDoc(orderRef);
+                        return true;
+                    } catch (err) {
+                        console.error("Gagal menghapus pesanan:", err);
+                    }
+                }
+                const latestRemote = await pullPublicOrders();
+                const base = Array.isArray(latestRemote) && latestRemote.length > 0 ? latestRemote : (fullOrdersList || []);
+                const filtered = base.filter(o => o.id !== orderId);
+                return await pushPublicOrders(filtered);
+            }
+        };
+
+        async function initCloudSync() {
+            try {
+                if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                    const firebaseConfig = JSON.parse(__firebase_config);
+                    const app = initializeApp(firebaseConfig);
+                    auth = getAuth(app);
+                    db = getFirestore(app);
+
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+
+                    onAuthStateChanged(auth, (user) => {
+                        currentUser = user;
+                        if (!user) return;
+
+                        firebaseReady = true;
+                        setSyncBadge(true, "Terhubung Real-Time");
+
+                        const ordersCol = collection(db, 'artifacts', appId, 'public', 'data', 'orders');
+                        onSnapshot(
+                            ordersCol,
+                            (snapshot) => {
+                                const cloudOrders = [];
+                                snapshot.forEach((docSnap) => {
+                                    const data = docSnap.data();
+                                    let parsedItems = [];
+                                    if (Array.isArray(data.items)) {
+                                        parsedItems = data.items;
+                                    } else if (typeof data.itemsJson === 'string') {
+                                        try { parsedItems = JSON.parse(data.itemsJson); } catch (e) { parsedItems = []; }
+                                    }
+                                    cloudOrders.push({
+                                        ...data,
+                                        id: data.id || docSnap.id,
+                                        items: parsedItems
+                                    });
+                                });
+
+                                cloudOrders.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+
+                                if (typeof window.syncOrdersFromCloud === 'function') {
+                                    window.syncOrdersFromCloud(cloudOrders);
+                                }
+                            },
+                            (error) => {
+                                console.error("Error listener pesanan:", error);
+                                setSyncBadge(false, "Mode Cadangan Lokal");
+                            }
+                        );
+                    });
+                    return;
+                }
+
+                // Sinkronisasi otomatis untuk hosting publik (GitHub Pages / Netlify / Tiiny.host)
+                const initialRemote = await pullPublicOrders();
+                if (Array.isArray(initialRemote)) {
+                    if (typeof window.mergeRemoteOrders === 'function') {
+                        window.mergeRemoteOrders(initialRemote);
+                    }
+                    // Tarik pesanan baru dari pembeli lain secara otomatis setiap 4 detik
+                    setInterval(async () => {
+                        const fresh = await pullPublicOrders();
+                        if (Array.isArray(fresh) && typeof window.mergeRemoteOrders === 'function') {
+                            window.mergeRemoteOrders(fresh);
+                        }
+                    }, 4000);
+                } else {
+                    setSyncBadge(false, "Mode Offline");
+                }
+            } catch (error) {
+                console.error("Inisialisasi cloud fallback ke lokal:", error);
+                setSyncBadge(false, "Mode Cadangan Lokal");
+            }
+        }
+
+        initCloudSync();
+    </script>
+
+    <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+    <script>
+        // Helper Fallback SVG Cantik sesuai warna/tema bunga jika gambar gagal dimuat
+        function getFlowerFallbackSVG(title, bgHex, accentHex) {
+            const artwork = `
+                <circle cx="250" cy="205" r="88" fill="${accentHex}" opacity="0.18"/>
+                <!-- Kelopak Bunga Berlapis Estetik -->
+                <path d="M250 115 C280 145 280 185 250 205 C220 185 220 145 250 115 Z" fill="${accentHex}"/>
+                <path d="M250 295 C280 265 280 225 250 205 C220 225 220 265 250 295 Z" fill="${accentHex}" opacity="0.9"/>
+                <path d="M160 205 C190 175 230 175 250 205 C230 235 190 235 160 205 Z" fill="${accentHex}" opacity="0.88"/>
+                <path d="M340 205 C310 175 270 175 250 205 C270 235 310 235 340 205 Z" fill="${accentHex}" opacity="0.88"/>
+                <circle cx="215" cy="175" r="34" fill="${accentHex}" opacity="0.75"/>
+                <circle cx="285" cy="175" r="34" fill="${accentHex}" opacity="0.75"/>
+                <circle cx="215" cy="235" r="34" fill="${accentHex}" opacity="0.75"/>
+                <circle cx="285" cy="235" r="34" fill="${accentHex}" opacity="0.75"/>
+                <circle cx="250" cy="205" r="22" fill="#FDFBF7"/>
+                <circle cx="250" cy="205" r="10" fill="${accentHex}" opacity="0.6"/>
+                <!-- Tangkai & Daun -->
+                <path d="M250 265 L250 355 M250 305 Q218 288 205 310 M250 322 Q282 305 295 327" stroke="#7C9A82" stroke-width="7" stroke-linecap="round" fill="none"/>
+                `;
+
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="500" height="500" viewBox="0 0 500 500">
+                <defs>
+                    <radialGradient id="glow" cx="50%" cy="42%" r="45%">
+                        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.75"/>
+                        <stop offset="100%" stop-color="${bgHex}" stop-opacity="0"/>
+                    </radialGradient>
+                </defs>
+                <rect width="500" height="500" fill="${bgHex}"/>
+                <circle cx="250" cy="210" r="145" fill="url(#glow)"/>
+                ${artwork}
+                <text x="250" y="414" font-family="sans-serif" font-size="18" font-weight="bold" fill="#3D373B" text-anchor="middle">${title}</text>
+                <text x="250" y="436" font-family="sans-serif" font-size="12" fill="#7A7177" text-anchor="middle">Bloom &amp; Soft Florist</text>
+            </svg>`;
+            return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+        }
+
+        // 1. DATA KATALOG BUNGA (14 ITEM LENGKAP DENGAN FOTO BUNGA ASLI YANG TERVERIFIKASI AKURAT)
+        const products = [
+            {
+                id: 1,
+                name: "Buket Mawar Pink Pastel",
+                category: "Buket Ulang Tahun",
+                price: 185000,
+                rating: "4.9",
+                bgFallback: "#F9E6EA",
+                accentFallback: "#D67A8E",
+                image: "https://images.unsplash.com/photo-1582794543139-8ac9cb0f7b11?auto=format&fit=crop&w=600&q=80",
+                shortDesc: "12 tangkai mawar pink lembut dengan kertas wrapping Korea.",
+                fullDesc: "Buket romantis berisi 12 tangkai mawar pink pastel segar pilihan yang melambangkan kasih sayang dan kelembutan. Dibalut kertas wrapping Korea tahan air dan pita satin."
+            },
+            {
+                id: 2,
+                name: "Buket Bunga Matahari Cerah",
+                category: "Buket Wisuda",
+                price: 155000,
+                rating: "5.0",
+                bgFallback: "#FEF6D8",
+                accentFallback: "#EAB308",
+                image: "https://images.unsplash.com/photo-1597848212624-a19eb35e2651?auto=format&fit=crop&w=600&q=80",
+                shortDesc: "Bunga matahari kuning cerah pembawa semangat baru.",
+                fullDesc: "Rangkaian bunga matahari segar dengan kelopak kuning keemasan yang cerah, dipadukan daun hijau segar. Pilihan favorit untuk ucapan selamat wisuda dan pencapaian baru."
+            },
+            {
+                id: 3,
+                name: "Buket Tulip Putih & Lavender",
+                category: "Buket Ulang Tahun",
+                price: 245000,
+                rating: "4.9",
+                bgFallback: "#EFEBF7",
+                accentFallback: "#9A8CC2",
+                image: "https://images.unsplash.com/photo-1520763185298-1b434c919102?auto=format&fit=crop&w=600&q=80",
+                shortDesc: "Perpaduan tulip impor lembut bernuansa pastel.",
+                fullDesc: "Keanggunan bunga tulip segar dengan nuansa warna lembut yang menenangkan. Sangat manis diberikan untuk hadiah ulang tahun sahabat maupun pasangan."
+            },
+            {
+                id: 4,
+                name: "Buket Baby's Breath Awan Lembut",
+                category: "Buket Wisuda",
+                price: 135000,
+                rating: "4.8",
+                bgFallback: "#F7F3EB",
+                accentFallback: "#C5B4D1",
+                image: "https://images.unsplash.com/photo-1526047932273-341f2a7631f9?auto=format&fit=crop&w=600&q=80",
+                shortDesc: "Rangkaian baby's breath putih rimbun seperti awan.",
+                fullDesc: "Rangkaian bunga baby's breath (gypsophila) yang rimbun dan ringan bagaikan gumpalan awan lembut. Tahan lama dan tetap cantik meski mulai mengering."
+            },
+            {
+                id: 5,
+                name: "Buket Lily Putih Elegan",
+                category: "Bunga Duka/Simpati",
+                price: 265000,
+                rating: "4.9",
+                bgFallback: "#E7EFE8",
+                accentFallback: "#7C9A82",
+                image: "https://images.unsplash.com/photo-1567696153798-9111f9cd3d0d?auto=format&fit=crop&w=600&q=80",
+                shortDesc: "Bunga lily putih harum simbol ketulusan & ketenangan.",
+                fullDesc: "Bunga lily putih Casablanca dengan aroma lembut yang menenangkan hati, dirangkai bersama dedaunan hijau sage untuk menyampaikan doa, simpati, maupun ketulusan."
+            },
+            {
+                id: 6,
+                name: "Rangkaian Meja Peony & Hydrangea",
+                category: "Bunga Meja",
+                price: 310000,
+                rating: "5.0",
+                bgFallback: "#F9E6EA",
+                accentFallback: "#E598A8",
+                image: "https://images.unsplash.com/photo-1563241527-3004b7be0ffd?auto=format&fit=crop&w=600&q=80",
+                shortDesc: "Rangkaian mewah dalam vas keramik untuk meja tamu.",
+                fullDesc: "Perpaduan mekarnya bunga peony merah muda dan hydrangea lembut dalam vas keramik putih. Mempercantik ruang keluarga, meja makan, atau meja resepsionis."
+            },
+            {
+                id: 7,
+                name: "Buket Wisuda Mawar & Eucalyptus",
+                category: "Buket Wisuda",
+                price: 175000,
+                rating: "4.9",
+                bgFallback: "#F9E6EA",
+                accentFallback: "#D67A8E",
+                image: "https://images.unsplash.com/photo-1561181286-d3fee7d55364?auto=format&fit=crop&w=600&q=80",
+                shortDesc: "Buket mawar pastel segar berpadu daun eucalyptus harum.",
+                fullDesc: "Hadiah wisuda paling berkesan! Berisi kombinasi mawar segar pastel dan daun silver dollar eucalyptus yang harum, lengkap dengan kartu ucapan wisuda."
+            },
+            {
+                id: 8,
+                name: "Buket Bunga Kering Estetik",
+                category: "Buket Ulang Tahun",
+                price: 165000,
+                rating: "4.8",
+                bgFallback: "#F7F3EB",
+                accentFallback: "#B89B78",
+                image: "https://images.unsplash.com/photo-1508610048659-a06b669e3321?auto=format&fit=crop&w=600&q=80",
+                shortDesc: "Bunga kering alami awet hingga bertahun-tahun.",
+                fullDesc: "Rangkaian bunga kering (dried flowers) bernuansa krem, cokelat susu, dan dusty pink. Tidak perlu disiram air dan awet dijadikan dekorasi kamar."
+            },
+            {
+                id: 10,
+                name: "Buket Anyelir Peach Lembut",
+                category: "Buket Ulang Tahun",
+                price: 145000,
+                rating: "4.8",
+                bgFallback: "#FCECE4",
+                accentFallback: "#E08E79",
+                image: "https://images.unsplash.com/photo-1487530811176-3780de880c2d?auto=format&fit=crop&w=600&q=80",
+                shortDesc: "Bunga anyelir warna peach lembut yang manis & hangat.",
+                fullDesc: "Bunga anyelir (carnation) berwarna peach pastel dengan kelopak berenda halus. Melambangkan rasa terima kasih, kekaguman, dan kehangatan persahabatan."
+            },
+            {
+                id: 11,
+                name: "Rangkaian Meja Krisan & Daisy",
+                category: "Bunga Meja",
+                price: 160000,
+                rating: "4.7",
+                bgFallback: "#E7EFE8",
+                accentFallback: "#7C9A82",
+                image: "https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=600&q=80",
+                shortDesc: "Bunga daisy dan krisan warna ceria untuk meja kerja.",
+                fullDesc: "Rangkaian bunga daisy dan krisan pastel segar yang memberikan suasana cerah, hangat, dan menyegarkan di meja kerja maupun sudut ruangan."
+            },
+            {
+                id: 12,
+                name: "Buket Pengantin Mawar Putih",
+                category: "Pernikahan",
+                price: 380000,
+                rating: "5.0",
+                bgFallback: "#F7F3EB",
+                accentFallback: "#7C9A82",
+                image: "https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=600&q=80",
+                shortDesc: "Hand bouquet pernikahan mawar putih & daun eucalyptus.",
+                fullDesc: "Hand bouquet eksklusif untuk hari pernikahan. Memadukan mawar putih gading pilihan, daun silver dollar eucalyptus, dan lilitan pita sutra panjang."
+            },
+            {
+                id: 13,
+                name: "Kaktus & Sukulen Mini Terrarium",
+                category: "Tanaman Hias",
+                price: 115000,
+                rating: "4.8",
+                bgFallback: "#E7EFE8",
+                accentFallback: "#7C9A82",
+                image: "https://images.unsplash.com/photo-1459411552884-841db9b3cc2a?auto=format&fit=crop&w=600&q=80",
+                shortDesc: "Sukulen mini dalam pot pastel lucu, mudah dirawat.",
+                fullDesc: "Koleksi tanaman sukulen dan kaktus mini dalam pot keramik pastel yang menggemaskan. Sangat hemat air dan cocok untuk hiasan rak buku atau hadiah."
+            },
+            {
+                id: 14,
+                name: "Standing Flower Ucapan Selamat",
+                category: "Pernikahan",
+                price: 550000,
+                rating: "4.9",
+                bgFallback: "#F9E6EA",
+                accentFallback: "#D67A8E",
+                image: "https://images.unsplash.com/photo-1519378058457-4c29a0a2efac?auto=format&fit=crop&w=600&q=80",
+                shortDesc: "Standing flower elegan dengan papan ucapan custom.",
+                fullDesc: "Rangkaian bunga berdiri (standing flower) penuh bunga segar pastel untuk pembukaan toko baru, pernikahan, maupun acara peresmian penting."
+            }
+        ];
+
+        const categories = [
+            "Semua",
+            "Buket Wisuda",
+            "Buket Ulang Tahun",
+            "Bunga Meja",
+            "Pernikahan",
+            "Tanaman Hias",
+            "Bunga Duka/Simpati"
+        ];
+
+        const sizeAddons = {
+            "Regular": 0,
+            "Medium": 45000,
+            "Large": 95000
+        };
+
+        // 2. STATE APLIKASI & PENYIMPANAN CADANGAN LOKAL
+        const LOCAL_ORDERS_KEY = 'bloom_soft_orders_v1';
+        const LOCAL_FAVS_KEY = 'bloom_soft_favs_v1';
+
+        // 5 Data Pesanan Pembeli Otomatis Awal agar langsung terisi di halaman Pesanan & Toko
+        const DEFAULT_FIVE_ORDERS = [
+            {
+                id: "BLM-104821",
+                createdAtMs: 1733700500000,
+                date: "9 Des 2026, 07.15",
+                customer: "Aulia Putri",
+                phone: "0812-7890-1122",
+                delivery: "Kurir Instan (Same Day)",
+                address: "Jl. Melati No. 14, Kedaton, Bandar Lampung",
+                note: "Selamat ulang tahun ya Aulia! Semoga selalu bahagia dan dikelilingi hal manis 🌸",
+                paymentMethod: "QRIS",
+                orderStatus: "Lunas / Diproses",
+                paymentStatus: "Lunas (Terverifikasi)",
+                isPaid: true,
+                items: [
+                    { id: 1, name: "Buket Mawar Pink Pastel", size: "Regular", price: 185000, qty: 1 }
+                ],
+                total: 200000
+            },
+            {
+                id: "BLM-104822",
+                createdAtMs: 1733700400000,
+                date: "9 Des 2026, 07.28",
+                customer: "Nadira Kusuma",
+                phone: "0857-6612-3344",
+                delivery: "Kurir Instan (Same Day)",
+                address: "Perum Griya Asri Blok C-7, Sukarame",
+                note: "Selamat atas wisudanya Nadira! Bangga banget sama perjuanganmu 🎓🌻",
+                paymentMethod: "Transfer Bank BCA (VA)",
+                orderStatus: "Sedang Dikirim",
+                paymentStatus: "Lunas (Terverifikasi)",
+                isPaid: true,
+                items: [
+                    { id: 2, name: "Buket Bunga Matahari Cerah", size: "Medium", price: 200000, qty: 1 }
+                ],
+                total: 215000
+            },
+            {
+                id: "BLM-104823",
+                createdAtMs: 1733700300000,
+                date: "9 Des 2026, 07.45",
+                customer: "Raka Pratama",
+                phone: "0821-8001-9988",
+                delivery: "Ambil di Toko",
+                address: "Ambil di Galeri Bloom & Soft",
+                note: "Buat hiasan meja kerja biar makin semangat setiap hari.",
+                paymentMethod: "E-Wallet (GoPay)",
+                orderStatus: "Menunggu Pembayaran",
+                paymentStatus: "Menunggu Pembayaran",
+                isPaid: false,
+                items: [
+                    { id: 11, name: "Rangkaian Meja Krisan & Daisy", size: "Regular", price: 160000, qty: 1 }
+                ],
+                total: 160000
+            },
+            {
+                id: "BLM-104824",
+                createdAtMs: 1733700200000,
+                date: "9 Des 2026, 08.02",
+                customer: "Salsabila Rahma",
+                phone: "0813-5520-7710",
+                delivery: "Kurir Instan (Same Day)",
+                address: "Jl. Kenanga Indah No. 22, Tanjung Senang",
+                note: "Semoga langgeng dan penuh cinta di hari spesial kalian ✨",
+                paymentMethod: "QRIS",
+                orderStatus: "Selesai",
+                paymentStatus: "Lunas (Terverifikasi)",
+                isPaid: true,
+                items: [
+                    { id: 3, name: "Buket Tulip Putih & Lavender", size: "Regular", price: 245000, qty: 1 }
+                ],
+                total: 260000
+            },
+            {
+                id: "BLM-104825",
+                createdAtMs: 1733700100000,
+                date: "9 Des 2026, 08.18",
+                customer: "Kevin Wijaya",
+                phone: "0896-3311-4455",
+                delivery: "Kurir Instan (Same Day)",
+                address: "Jl. Raden Intan No. 88, Enggal",
+                note: "Hadiah kecil untuk menemani harimu tetap ceria.",
+                paymentMethod: "COD (Bayar di Tempat)",
+                orderStatus: "Lunas / Diproses",
+                paymentStatus: "COD (Bayar di Tempat)",
+                isPaid: true,
+                items: [
+                    { id: 10, name: "Buket Anyelir Peach Lembut", size: "Regular", price: 145000, qty: 1 }
+                ],
+                total: 160000
+            }
+        ];
+
+        let activeCategory = "Semua";
+        let activeAdminFilter = "Semua";
+        let cart = [];
+        let orders = [];
+        let favorites = [1, 2];
+        let selectedModalProduct = null;
+        let selectedModalSize = "Regular";
+        let selectedBank = "BCA";
+        let selectedEwallet = "GoPay";
+
+        // Muat cadangan lokal (atau isi otomatis 5 pembeli awal jika kosong)
+        function loadLocalFallbackState() {
+            let loaded = false;
+            try {
+                const savedOrders = window.localStorage ? localStorage.getItem(LOCAL_ORDERS_KEY) : null;
+                if (savedOrders) {
+                    const parsed = JSON.parse(savedOrders);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        orders = parsed;
+                        loaded = true;
+                    }
+                }
+                const savedFavs = window.localStorage ? localStorage.getItem(LOCAL_FAVS_KEY) : null;
+                if (savedFavs) {
+                    const parsedFavs = JSON.parse(savedFavs);
+                    if (Array.isArray(parsedFavs)) favorites = parsedFavs;
+                }
+            } catch (e) {
+                // Abaikan jika penyimpanan browser dibatasi
+            }
+
+            if (!loaded) {
+                orders = DEFAULT_FIVE_ORDERS.map(o => ({ ...o, items: o.items.map(i => ({ ...i })) }));
+                persistOrdersToLocal();
+            }
+        }
+
+        function persistOrdersToLocal() {
+            try {
+                if (window.localStorage) {
+                    localStorage.setItem(LOCAL_ORDERS_KEY, JSON.stringify(orders));
+                }
+            } catch (e) {}
+        }
+
+        function persistFavoritesToLocal() {
+            try {
+                if (window.localStorage) {
+                    localStorage.setItem(LOCAL_FAVS_KEY, JSON.stringify(favorites));
+                }
+            } catch (e) {}
+        }
+
+        // Dipanggil otomatis saat data real-time dari Firebase masuk
+        window.syncOrdersFromCloud = function(cloudOrders) {
+            if (!Array.isArray(cloudOrders)) return;
+            const cloudIds = new Set(cloudOrders.map(o => o.id));
+            const unsyncedLocal = orders.filter(o => !cloudIds.has(o.id));
+            if (unsyncedLocal.length > 0 && window.CloudStore && window.CloudStore.isOnline()) {
+                unsyncedLocal.forEach(item => window.CloudStore.saveOrder(item, orders));
+            }
+            const combined = [...unsyncedLocal, ...cloudOrders];
+            orders = combined.length > 0 ? combined : DEFAULT_FIVE_ORDERS.map(o => ({ ...o, items: o.items.map(i => ({ ...i })) }));
+            orders.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+            persistOrdersToLocal();
+            updateOrderBadges();
+            renderOrders();
+            renderAdminOrders();
+        };
+
+        // Menggabungkan pesanan masuk dari semua pembeli lintas perangkat
+        window.mergeRemoteOrders = function(remoteOrders) {
+            if (!Array.isArray(remoteOrders)) return;
+            const map = new Map();
+            orders.forEach(o => map.set(o.id, o));
+            remoteOrders.forEach(o => map.set(o.id, o));
+
+            const merged = Array.from(map.values()).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+            const finalList = merged.length > 0 ? merged : DEFAULT_FIVE_ORDERS.map(o => ({ ...o, items: o.items.map(i => ({ ...i })) }));
+            const changed = JSON.stringify(finalList) !== JSON.stringify(orders);
+
+            if (finalList.length > remoteOrders.length && window.CloudStore && window.CloudStore.isOnline()) {
+                window.CloudStore.saveOrder(finalList[0], finalList);
+            }
+
+            if (changed) {
+                orders = finalList;
+                persistOrdersToLocal();
+                updateOrderBadges();
+                renderOrders();
+                renderAdminOrders();
+            }
+        };
+
+        // Format Rupiah
+        function formatRupiah(angka) {
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                minimumFractionDigits: 0
+            }).format(angka);
+        }
+
+        // 3. RENDER KATEGORI & KATALOG PRODUK
+        function renderCategories() {
+            const container = document.getElementById('category-filters');
+            container.innerHTML = categories.map(cat => {
+                const isActive = cat === activeCategory;
+                return `
+                    <button onclick="selectCategory('${cat}')" 
+                            class="px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all ${
+                                isActive 
+                                ? 'bg-pastel-rose text-white shadow-sm shadow-pastel-rose/30' 
+                                : 'bg-white text-pastel-muted hover:bg-pastel-pink/50 hover:text-pastel-rose border border-pastel-pink/60'
+                            }">
+                        ${cat}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectCategory(cat) {
+            activeCategory = cat;
+            renderCategories();
+            filterProducts();
+        }
+
+        function resetFilters() {
+            activeCategory = "Semua";
+            document.getElementById('search-input').value = "";
+            renderCategories();
+            filterProducts();
+        }
+
+        function createProductCardHTML(product) {
+            const isFav = favorites.includes(product.id);
+            const fallbackURI = getFlowerFallbackSVG(product.name, product.bgFallback, product.accentFallback);
+
+            return `
+                <div class="group bg-white rounded-3xl p-2.5 sm:p-3.5 shadow-card border border-pastel-pink/40 hover:border-pastel-pinkDark/60 transition-all flex flex-col justify-between">
+                    <div>
+                        <!-- Gambar Klik untuk Detail -->
+                        <div class="relative aspect-square rounded-2xl overflow-hidden bg-pastel-ivory mb-3">
+                            <img src="${product.image}" 
+                                 alt="${product.name}" 
+                                 loading="lazy"
+                                 onclick="openProductModal(${product.id})"
+                                 onerror="this.onerror=null; this.src='${fallbackURI}';"
+                                 class="w-full h-full object-cover cursor-pointer group-hover:scale-105 transition-transform duration-500">
+                            
+                            <span onclick="openProductModal(${product.id})" class="cursor-pointer absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-white/90 backdrop-blur-xs text-[10px] font-semibold text-pastel-text shadow-2xs">
+                                ${product.category}
+                            </span>
+
+                            <!-- Tombol Favorit (Hati) -->
+                            <button onclick="toggleFavorite(${product.id}, event)" 
+                                    title="${isFav ? 'Hapus dari Favorit' : 'Simpan ke Favorit'}"
+                                    class="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/90 backdrop-blur-xs flex items-center justify-center shadow-sm hover:scale-110 transition-transform">
+                                <i class="${isFav ? 'ph-fill ph-heart text-pastel-rose' : 'ph ph-heart text-pastel-muted hover:text-pastel-rose'} text-base"></i>
+                            </button>
+                        </div>
+
+                        <!-- Info Produk -->
+                        <div onclick="openProductModal(${product.id})" class="cursor-pointer px-1">
+                            <div class="flex items-center justify-between gap-1">
+                                <h3 class="font-serif text-sm sm:text-base font-bold text-pastel-text group-hover:text-pastel-rose transition-colors line-clamp-1">
+                                    ${product.name}
+                                </h3>
+                            </div>
+                            <p class="text-[11px] sm:text-xs text-pastel-muted mt-1 line-clamp-2 leading-relaxed">
+                                ${product.shortDesc}
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Harga & Tombol Tambah -->
+                    <div class="pt-3 mt-2.5 px-1 flex items-center justify-between gap-2 border-t border-pastel-ivory">
+                        <div>
+                            <span class="text-[10px] text-pastel-muted block">Mulai dari</span>
+                            <span class="text-xs sm:text-sm font-bold text-pastel-rose">${formatRupiah(product.price)}</span>
+                        </div>
+                        <button onclick="addToCart(${product.id}, 'Regular')" 
+                                class="px-3 py-2 rounded-xl bg-pastel-pink/80 hover:bg-pastel-rose text-pastel-rose hover:text-white text-xs font-bold transition-all active:scale-95 flex items-center gap-1 shrink-0">
+                            <i class="ph-bold ph-plus"></i>
+                            <span>Keranjang</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function filterProducts() {
+            const keyword = document.getElementById('search-input').value.toLowerCase().trim();
+            const filtered = products.filter(p => {
+                const matchCat = activeCategory === "Semua" || p.category === activeCategory;
+                const matchSearch = p.name.toLowerCase().includes(keyword) || 
+                                    p.shortDesc.toLowerCase().includes(keyword) ||
+                                    p.category.toLowerCase().includes(keyword);
+                return matchCat && matchSearch;
+            });
+
+            const grid = document.getElementById('product-grid');
+            const emptyState = document.getElementById('empty-search');
+
+            if (filtered.length === 0) {
+                grid.innerHTML = "";
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = filtered.map(product => createProductCardHTML(product)).join('');
+        }
+
+        // 4. FITUR FAVORIT / WISHLIST
+        function toggleFavorite(productId, event) {
+            if (event) event.stopPropagation();
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            const idx = favorites.indexOf(productId);
+            if (idx === -1) {
+                favorites.push(productId);
+                showToast(`"${product.name}" disimpan ke Favorit ❤️`);
+            } else {
+                favorites.splice(idx, 1);
+                showToast(`"${product.name}" dihapus dari Favorit`);
+            }
+
+            persistFavoritesToLocal();
+            updateFavoriteBadges();
+            filterProducts();
+            renderFavorites();
+
+            // Jika modal detail sedang terbuka untuk produk ini, perbarui ikon hatinya
+            if (selectedModalProduct && selectedModalProduct.id === productId) {
+                updateModalFavIcon(productId);
+            }
+        }
+
+        function updateFavoriteBadges() {
+            const count = favorites.length;
+            const deskBadge = document.getElementById('desk-fav-badge');
+            const mobBadge = document.getElementById('mob-fav-badge');
+
+            if (count > 0) {
+                deskBadge.textContent = count;
+                deskBadge.classList.remove('hidden');
+                mobBadge.textContent = count;
+                mobBadge.classList.remove('hidden');
+            } else {
+                deskBadge.classList.add('hidden');
+                mobBadge.classList.add('hidden');
+            }
+        }
+
+        function renderFavorites() {
+            const grid = document.getElementById('favorites-grid');
+            const emptyState = document.getElementById('empty-favorites');
+            const favProducts = products.filter(p => favorites.includes(p.id));
+
+            if (favProducts.length === 0) {
+                grid.innerHTML = "";
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = favProducts.map(p => createProductCardHTML(p)).join('');
+        }
+
+        // 5. MODAL DETAIL PRODUK & PILIHAN UKURAN
+        function openProductModal(id) {
+            const product = products.find(p => p.id === id);
+            if (!product) return;
+
+            selectedModalProduct = product;
+            selectedModalSize = "Regular";
+
+            const fallbackURI = getFlowerFallbackSVG(product.name, product.bgFallback, product.accentFallback);
+            const imgEl = document.getElementById('modal-img');
+            imgEl.onerror = function() { this.onerror = null; this.src = fallbackURI; };
+            imgEl.src = product.image;
+
+            document.getElementById('modal-category').textContent = product.category;
+            document.getElementById('modal-title').textContent = product.name;
+            document.getElementById('modal-rating').textContent = product.rating;
+            document.getElementById('modal-desc').textContent = product.fullDesc;
+
+            updateModalFavIcon(product.id);
+            document.getElementById('modal-fav-btn').onclick = () => toggleFavorite(product.id);
+
+            selectModalSize("Regular");
+
+            const modal = document.getElementById('product-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function updateModalFavIcon(productId) {
+            const isFav = favorites.includes(productId);
+            const icon = document.getElementById('modal-fav-icon');
+            icon.className = isFav ? 'ph-fill ph-heart text-lg text-pastel-rose' : 'ph ph-heart text-lg text-pastel-muted';
+        }
+
+        function selectModalSize(size) {
+            selectedModalSize = size;
+            ["Regular", "Medium", "Large"].forEach(s => {
+                const btn = document.getElementById(`size-btn-${s}`);
+                if (s === size) {
+                    btn.className = "p-2.5 rounded-2xl border-2 border-pastel-rose bg-pastel-pink/30 text-center transition-all";
+                } else {
+                    btn.className = "p-2.5 rounded-2xl border border-pastel-pink bg-white hover:bg-pastel-ivory text-center transition-all";
+                }
+            });
+
+            if (selectedModalProduct) {
+                const finalPrice = selectedModalProduct.price + sizeAddons[size];
+                document.getElementById('modal-price').textContent = formatRupiah(finalPrice);
+                document.getElementById('modal-add-btn-text').textContent = `Tambah (${size}) — ${formatRupiah(finalPrice)}`;
+                document.getElementById('modal-add-btn').onclick = () => {
+                    addToCart(selectedModalProduct.id, size);
+                    closeProductModal();
+                };
+            }
+        }
+
+        function closeProductModal() {
+            const modal = document.getElementById('product-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            selectedModalProduct = null;
+        }
+
+        // 6. LOGIKA KERANJANG BELANJA
+        function addToCart(productId, size = "Regular") {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            const unitPrice = product.price + (sizeAddons[size] || 0);
+            const cartKey = `${productId}-${size}`;
+
+            const existing = cart.find(item => item.cartKey === cartKey);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({
+                    cartKey,
+                    id: product.id,
+                    name: product.name,
+                    size: size,
+                    price: unitPrice,
+                    image: product.image,
+                    bgFallback: product.bgFallback,
+                    accentFallback: product.accentFallback,
+                    qty: 1
+                });
+            }
+
+            updateCartUI();
+            showToast(`"${product.name} (${size})" masuk keranjang!`);
+        }
+
+        function updateQty(cartKey, delta) {
+            const index = cart.findIndex(item => item.cartKey === cartKey);
+            if (index === -1) return;
+
+            cart[index].qty += delta;
+            if (cart[index].qty <= 0) {
+                cart.splice(index, 1);
+            }
+            updateCartUI();
+        }
+
+        function removeFromCart(cartKey) {
+            cart = cart.filter(item => item.cartKey !== cartKey);
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+            
+            document.getElementById('header-cart-badge').textContent = totalItems;
+            const mobBadge = document.getElementById('mob-cart-badge');
+            if (totalItems > 0) {
+                mobBadge.textContent = totalItems;
+                mobBadge.classList.remove('hidden');
+            } else {
+                mobBadge.classList.add('hidden');
+            }
+
+            document.getElementById('cart-subtitle').textContent = `${totalItems} item dipilih`;
+
+            const container = document.getElementById('cart-items-container');
+            const emptyState = document.getElementById('empty-cart-state');
+            const form = document.getElementById('checkout-form');
+            const footer = document.getElementById('cart-footer');
+
+            if (cart.length === 0) {
+                container.innerHTML = "";
+                emptyState.classList.remove('hidden');
+                form.classList.add('hidden');
+                footer.classList.add('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            form.classList.remove('hidden');
+            footer.classList.remove('hidden');
+
+            container.innerHTML = cart.map(item => {
+                const fallbackURI = getFlowerFallbackSVG(item.name, item.bgFallback, item.accentFallback);
+                return `
+                <div class="bg-white p-3 rounded-2xl border border-pastel-pink/50 flex items-center gap-3 shadow-2xs">
+                    <img src="${item.image}" alt="${item.name}" onerror="this.onerror=null; this.src='${fallbackURI}';" class="w-16 h-16 rounded-xl object-cover shrink-0">
+                    <div class="flex-1 min-w-0">
+                        <h5 class="font-serif text-sm font-bold text-pastel-text truncate">${item.name}</h5>
+                        <span class="inline-block px-2 py-0.5 rounded-md bg-pastel-ivory text-[10px] font-semibold text-pastel-muted">Ukuran: ${item.size}</span>
+                        <p class="text-xs font-bold text-pastel-rose mt-0.5">${formatRupiah(item.price)}</p>
+                        
+                        <div class="flex items-center gap-2.5 mt-1.5">
+                            <button type="button" onclick="updateQty('${item.cartKey}', -1)" class="w-6 h-6 rounded-lg bg-pastel-ivory hover:bg-pastel-pink text-pastel-text flex items-center justify-center text-xs font-bold">-</button>
+                            <span class="text-xs font-bold w-4 text-center">${item.qty}</span>
+                            <button type="button" onclick="updateQty('${item.cartKey}', 1)" class="w-6 h-6 rounded-lg bg-pastel-ivory hover:bg-pastel-pink text-pastel-text flex items-center justify-center text-xs font-bold">+</button>
+                        </div>
+                    </div>
+                    <button type="button" onclick="removeFromCart('${item.cartKey}')" class="p-2 text-pastel-muted hover:text-red-400 transition-colors" title="Hapus">
+                        <i class="ph ph-trash text-lg"></i>
+                    </button>
+                </div>
+            `}).join('');
+
+            updateCartSummary();
+            updatePaymentDetails();
+        }
+
+        function updateCartSummary() {
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+            const deliveryMethod = document.querySelector('input[name="delivery"]:checked')?.value || "Kurir Instan (Same Day)";
+            const isDelivery = deliveryMethod.includes("Kurir");
+            const shipping = isDelivery ? 15000 : 0;
+
+            const addressField = document.getElementById('address-field');
+            const addressInput = document.getElementById('cust-address');
+            if (isDelivery) {
+                addressField.classList.remove('hidden');
+                addressInput.required = true;
+            } else {
+                addressField.classList.add('hidden');
+                addressInput.required = false;
+            }
+
+            document.getElementById('summary-subtotal').textContent = formatRupiah(subtotal);
+            document.getElementById('summary-shipping').textContent = shipping === 0 ? "Gratis" : formatRupiah(shipping);
+            document.getElementById('summary-total').textContent = formatRupiah(subtotal + shipping);
+        }
+
+        // 7. LOGIKA METODE PEMBAYARAN INTERAKTIF
+        function selectSubBank(bank) {
+            selectedBank = bank;
+            updatePaymentDetails();
+        }
+
+        function selectSubEwallet(ewallet) {
+            selectedEwallet = ewallet;
+            updatePaymentDetails();
+        }
+
+        function copyToClipboard(text, label) {
+            const tempInput = document.createElement('input');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast(`${label} (${text}) berhasil disalin!`);
+        }
+
+        function updatePaymentDetails() {
+            const method = document.querySelector('input[name="payment_method"]:checked')?.value || "QRIS";
+            const box = document.getElementById('payment-instruction-box');
+
+            if (method === "QRIS") {
+                box.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-pastel-text">Scan QRIS Bloom & Soft</span>
+                        <span class="px-2 py-0.5 rounded-full bg-pastel-sage text-pastel-sageDark text-[10px] font-bold">Otomatis Terverifikasi</span>
+                    </div>
+                    <div class="flex items-center gap-3.5 bg-pastel-cream p-3 rounded-xl border border-pastel-pink/50">
+                        <!-- Ilustrasi Kode QR SVG Bersih -->
+                        <div class="w-20 h-20 bg-white p-1.5 rounded-xl border border-pastel-pink shrink-0 flex items-center justify-center">
+                            <svg viewBox="0 0 100 100" class="w-full h-full text-pastel-text" fill="currentColor">
+                                <rect x="10" y="10" width="25" height="25" rx="3" fill="none" stroke="currentColor" stroke-width="6"/>
+                                <rect x="17" y="17" width="11" height="11"/>
+                                <rect x="65" y="10" width="25" height="25" rx="3" fill="none" stroke="currentColor" stroke-width="6"/>
+                                <rect x="72" y="17" width="11" height="11"/>
+                                <rect x="10" y="65" width="25" height="25" rx="3" fill="none" stroke="currentColor" stroke-width="6"/>
+                                <rect x="17" y="72" width="11" height="11"/>
+                                <rect x="44" y="12" width="12" height="12"/>
+                                <rect x="44" y="32" width="12" height="24"/>
+                                <rect x="12" y="44" width="22" height="12"/>
+                                <rect x="65" y="44" width="24" height="12"/>
+                                <rect x="45" y="68" width="14" height="20"/>
+                                <rect x="68" y="68" width="20" height="20" fill="#D67A8E"/>
+                            </svg>
+                        </div>
+                        <div class="text-[11px] text-pastel-muted space-y-1.5">
+                            <p class="font-semibold text-pastel-text">NMID: ID102688990012</p>
+                            <p>Mendukung BCA Mobile, Mandiri Livin', BRI, BNI, GoPay, DANA, OVO, dan ShopeePay.</p>
+                            <button type="button" onclick="copyToClipboard('ID102688990012', 'Kode NMID QRIS')" class="inline-flex items-center gap-1 text-pastel-rose font-bold hover:underline">
+                                <i class="ph-bold ph-copy"></i> Salin Kode NMID
+                            </button>
+                        </div>
+                    </div>
+                `;
+            } else if (method === "Transfer Bank (VA)") {
+                const bankVAs = {
+                    "BCA": "88012 0812 8899 001",
+                    "Mandiri": "89022 0812 8899 002",
+                    "BRI": "88810 0812 8899 003",
+                    "BNI": "82410 0812 8899 004"
+                };
+                const currentVA = bankVAs[selectedBank];
+
+                box.innerHTML = `
+                    <div class="space-y-2.5">
+                        <span class="text-xs font-bold text-pastel-text block">Pilih Bank Virtual Account:</span>
+                        <div class="grid grid-cols-4 gap-1.5">
+                            ${Object.keys(bankVAs).map(bank => `
+                                <button type="button" onclick="selectSubBank('${bank}')" 
+                                        class="py-1.5 rounded-xl text-xs font-bold border transition-all ${
+                                            selectedBank === bank 
+                                            ? 'bg-pastel-rose text-white border-pastel-rose' 
+                                            : 'bg-pastel-cream text-pastel-text border-pastel-pink/60 hover:bg-pastel-pink/40'
+                                        }">
+                                    ${bank}
+                                </button>
+                            `).join('')}
+                        </div>
+                        <div class="bg-pastel-cream p-3 rounded-xl border border-pastel-pink/50 flex items-center justify-between gap-2">
+                            <div>
+                                <span class="text-[10px] text-pastel-muted block">No. Virtual Account ${selectedBank} (a.n. Bloom & Soft)</span>
+                                <span class="text-sm font-bold text-pastel-text tracking-wide">${currentVA}</span>
+                            </div>
+                            <button type="button" onclick="copyToClipboard('${currentVA.replace(/\s+/g, '')}', 'Nomor VA ${selectedBank}')" 
+                                    class="px-3 py-1.5 rounded-xl bg-pastel-pink text-pastel-rose hover:bg-pastel-rose hover:text-white text-xs font-bold transition-colors flex items-center gap-1 shrink-0">
+                                <i class="ph-bold ph-copy"></i> Salin
+                            </button>
+                        </div>
+                    </div>
+                `;
+            } else if (method === "E-Wallet") {
+                const ewallets = ["GoPay", "ShopeePay", "OVO", "DANA"];
+                const ewalletNumber = "0812-8899-0011";
+
+                box.innerHTML = `
+                    <div class="space-y-2.5">
+                        <span class="text-xs font-bold text-pastel-text block">Pilih Aplikasi E-Wallet:</span>
+                        <div class="grid grid-cols-4 gap-1.5">
+                            ${ewallets.map(ew => `
+                                <button type="button" onclick="selectSubEwallet('${ew}')" 
+                                        class="py-1.5 rounded-xl text-[11px] font-bold border transition-all ${
+                                            selectedEwallet === ew 
+                                            ? 'bg-pastel-sageDark text-white border-pastel-sageDark' 
+                                            : 'bg-pastel-cream text-pastel-text border-pastel-pink/60 hover:bg-pastel-sage/50'
+                                        }">
+                                    ${ew}
+                                </button>
+                            `).join('')}
+                        </div>
+                        <div class="bg-pastel-cream p-3 rounded-xl border border-pastel-pink/50 flex items-center justify-between gap-2">
+                            <div>
+                                <span class="text-[10px] text-pastel-muted block">Nomor ${selectedEwallet} Toko (Bloom & Soft)</span>
+                                <span class="text-sm font-bold text-pastel-text">${ewalletNumber}</span>
+                            </div>
+                            <button type="button" onclick="copyToClipboard('081288990011', 'Nomor ${selectedEwallet}')" 
+                                    class="px-3 py-1.5 rounded-xl bg-pastel-sage text-pastel-sageDark hover:bg-pastel-sageDark hover:text-white text-xs font-bold transition-colors flex items-center gap-1 shrink-0">
+                                <i class="ph-bold ph-copy"></i> Salin
+                            </button>
+                        </div>
+                    </div>
+                `;
+            } else {
+                box.innerHTML = `
+                    <div class="flex items-start gap-2.5 text-xs text-pastel-muted">
+                        <i class="ph-fill ph-info text-lg text-amber-600 shrink-0 mt-0.5"></i>
+                        <p>Siapkan uang pas saat kurir mengantarkan buket bunga ke alamat tujuanmu. Berlaku untuk pengantaran area dalam kota.</p>
+                    </div>
+                `;
+            }
+        }
+
+        function openCart() {
+            updateCartUI();
+            const modal = document.getElementById('cart-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeCart() {
+            const modal = document.getElementById('cart-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // 8. CHECKOUT, STRUK PESANAN & KONFIRMASI BAYAR
+        async function handleCheckout(e) {
+            e.preventDefault();
+            if (cart.length === 0) return;
+
+            const name = document.getElementById('cust-name').value.trim();
+            const phone = document.getElementById('cust-phone').value.trim();
+            const delivery = document.querySelector('input[name="delivery"]:checked').value;
+            const address = document.getElementById('cust-address').value.trim();
+            const note = document.getElementById('cust-note').value.trim() || "Tanpa catatan khusus";
+            const rawPayment = document.querySelector('input[name="payment_method"]:checked').value;
+
+            let paymentLabel = rawPayment;
+            if (rawPayment === "Transfer Bank (VA)") paymentLabel = `Transfer Bank ${selectedBank} (VA)`;
+            if (rawPayment === "E-Wallet") paymentLabel = `E-Wallet (${selectedEwallet})`;
+
+            const isCOD = rawPayment.includes("COD");
+            const orderStatus = isCOD ? "Lunas / Diproses" : "Menunggu Pembayaran";
+            const paymentStatus = isCOD ? "Bayar saat Kurir Tiba" : "Menunggu Pembayaran";
+
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+            const shipping = delivery.includes("Kurir") ? 15000 : 0;
+            const total = subtotal + shipping;
+
+            const orderId = "BLM-" + Math.floor(100000 + Math.random() * 900000);
+            const now = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+            const newOrder = {
+                id: orderId,
+                createdAtMs: Date.now(),
+                date: now,
+                customer: name,
+                phone,
+                delivery,
+                address: delivery.includes("Kurir") ? address : "Ambil di Galeri Bloom & Soft",
+                note,
+                paymentMethod: paymentLabel,
+                orderStatus,
+                paymentStatus,
+                isPaid: isCOD,
+                items: cart.map(item => ({
+                    id: item.id,
+                    name: item.name,
+                    size: item.size,
+                    price: item.price,
+                    qty: item.qty
+                })),
+                total
+            };
+
+            // Simpan ke state lokal & localStorage terlebih dahulu agar instan
+            orders.unshift(newOrder);
+            persistOrdersToLocal();
+            updateOrderBadges();
+            renderOrders();
+            renderAdminOrders();
+
+            // Simpan ke Cloud agar tercatat otomatis untuk semua perangkat & menu Toko
+            if (window.CloudStore) {
+                window.CloudStore.saveOrder(newOrder, orders);
+            }
+
+            // Isi Modal Struk
+            const receiptDetails = document.getElementById('receipt-details');
+            receiptDetails.innerHTML = `
+                <div class="flex justify-between pb-2 border-b border-pastel-pink/50">
+                    <span class="text-pastel-muted">No. Pesanan</span>
+                    <span class="font-bold text-pastel-text">${newOrder.id}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-pastel-muted">Pemesan</span>
+                    <span class="font-semibold text-pastel-text">${newOrder.customer} (${newOrder.phone})</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-pastel-muted">Pengambilan</span>
+                    <span class="font-semibold text-pastel-text">${newOrder.delivery}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-pastel-muted">Pembayaran</span>
+                    <span class="font-bold text-pastel-rose">${newOrder.paymentMethod}</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-pastel-muted">Status Pesanan</span>
+                    <span id="receipt-status-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isCOD ? 'bg-pastel-sage text-pastel-sageDark' : 'bg-pastel-pink text-pastel-rose'}">
+                        ${newOrder.orderStatus}
+                    </span>
+                </div>
+                <div class="pt-1">
+                    <span class="text-pastel-muted block mb-1">Rangkaian Bunga:</span>
+                    <ul class="space-y-1 pl-3 list-disc text-pastel-text font-medium">
+                        ${newOrder.items.map(i => `<li>${i.name} [${i.size}] (${i.qty}x)</li>`).join('')}
+                    </ul>
+                </div>
+                <div class="bg-white p-2.5 rounded-xl border border-pastel-pink/40 italic text-pastel-muted">
+                    "${newOrder.note}"
+                </div>
+                <div class="flex justify-between pt-2 border-t border-pastel-pink/50 text-sm font-bold">
+                    <span class="text-pastel-text">Total Tagihan</span>
+                    <span class="text-pastel-rose">${formatRupiah(newOrder.total)}</span>
+                </div>
+            `;
+
+            const receiptAction = document.getElementById('receipt-pay-action');
+            if (!isCOD) {
+                receiptAction.innerHTML = `
+                    <button id="receipt-confirm-pay-btn" onclick="confirmOrderPayment('${newOrder.id}', true)" 
+                            class="w-full py-2.5 rounded-2xl bg-pastel-lavender hover:bg-pastel-lavenderDark text-pastel-lavenderDark hover:text-white font-bold text-xs transition-colors flex items-center justify-center gap-1.5">
+                        <i class="ph-bold ph-seal-check text-base"></i>
+                        <span>Konfirmasi Sudah Bayar</span>
+                    </button>
+                `;
+            } else {
+                receiptAction.innerHTML = "";
+            }
+
+            // Reset Keranjang & Form
+            cart = [];
+            document.getElementById('checkout-form').reset();
+            updateCartUI();
+            closeCart();
+
+            // Tampilkan Struk
+            const receiptModal = document.getElementById('receipt-modal');
+            receiptModal.classList.remove('hidden');
+            receiptModal.classList.add('flex');
+        }
+
+        async function confirmOrderPayment(orderId, fromReceipt = false) {
+            await changeOrderStatus(orderId, "Lunas / Diproses");
+
+            if (fromReceipt) {
+                const badge = document.getElementById('receipt-status-badge');
+                if (badge) {
+                    badge.className = "px-2 py-0.5 rounded-full text-[10px] font-bold bg-pastel-sage text-pastel-sageDark";
+                    badge.textContent = "Lunas / Diproses";
+                }
+                const btn = document.getElementById('receipt-confirm-pay-btn');
+                if (btn) btn.remove();
+            }
+        }
+
+        async function changeOrderStatus(orderId, newStatus) {
+            const order = orders.find(o => o.id === orderId);
+            if (!order) return;
+
+            const isNowPaid = newStatus !== "Menunggu Pembayaran";
+            const newPaymentStatus = isNowPaid
+                ? (order.paymentMethod && order.paymentMethod.includes("COD") && newStatus !== "Selesai" ? "COD (Bayar di Tempat)" : "Lunas (Terverifikasi)")
+                : "Menunggu Pembayaran";
+
+            order.orderStatus = newStatus;
+            order.isPaid = isNowPaid;
+            order.paymentStatus = newPaymentStatus;
+
+            persistOrdersToLocal();
+            renderOrders();
+            renderAdminOrders();
+            showToast(`Status ${orderId} diubah ke "${newStatus}" ✨`);
+
+            if (window.CloudStore) {
+                await window.CloudStore.updateOrder(orderId, {
+                    orderStatus: newStatus,
+                    isPaid: isNowPaid,
+                    paymentStatus: newPaymentStatus
+                }, orders);
+            }
+        }
+
+        async function deleteOrderRecord(orderId) {
+            orders = orders.filter(o => o.id !== orderId);
+            persistOrdersToLocal();
+            updateOrderBadges();
+            renderOrders();
+            renderAdminOrders();
+            showToast(`Pesanan ${orderId} dihapus dari daftar`);
+
+            if (window.CloudStore) {
+                await window.CloudStore.deleteOrder(orderId, orders);
+            }
+        }
+
+        async function deleteOrderRecord(orderId) {
+            orders = orders.filter(o => o.id !== orderId);
+            persistOrdersToLocal();
+            updateOrderBadges();
+            renderOrders();
+            renderAdminOrders();
+            showToast(`Pesanan ${orderId} dihapus dari daftar`);
+
+            if (window.CloudStore && window.CloudStore.isOnline()) {
+                await window.CloudStore.deleteOrder(orderId);
+            }
+        }
+
+        function closeReceipt() {
+            const modal = document.getElementById('receipt-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function closeReceiptAndGoOrders() {
+            closeReceipt();
+            switchTab('orders');
+        }
+
+        // 9. NAVIGASI, RIWAYAT PESANAN & KELOLA TOKO (ADMIN)
+        function switchTab(tab) {
+            const homeView = document.getElementById('view-home');
+            const favView = document.getElementById('view-favorites');
+            const ordersView = document.getElementById('view-orders');
+            const adminView = document.getElementById('view-admin');
+
+            const deskHome = document.getElementById('nav-desk-home');
+            const deskFav = document.getElementById('nav-desk-favorites');
+            const deskOrders = document.getElementById('nav-desk-orders');
+            const deskAdmin = document.getElementById('nav-desk-admin');
+
+            const mobHome = document.getElementById('nav-mob-home');
+            const mobFav = document.getElementById('nav-mob-favorites');
+            const mobOrders = document.getElementById('nav-mob-orders');
+            const mobAdmin = document.getElementById('nav-mob-admin');
+
+            // Reset semua tampilan
+            homeView.classList.add('hidden');
+            favView.classList.add('hidden');
+            ordersView.classList.add('hidden');
+            adminView.classList.add('hidden');
+
+            // Reset style navigasi desktop
+            deskHome.className = "text-pastel-muted hover:text-pastel-rose transition-colors";
+            deskFav.className = "text-pastel-muted hover:text-pastel-rose transition-colors flex items-center gap-1.5";
+            deskOrders.className = "text-pastel-muted hover:text-pastel-rose transition-colors flex items-center gap-1.5";
+            deskAdmin.className = "text-pastel-muted hover:text-pastel-rose transition-colors flex items-center gap-1.5";
+
+            // Reset style navigasi mobile
+            mobHome.className = "flex flex-col items-center gap-1 p-1.5 rounded-xl text-pastel-muted hover:text-pastel-rose transition-colors";
+            mobFav.className = "relative flex flex-col items-center gap-1 p-1.5 rounded-xl text-pastel-muted hover:text-pastel-rose transition-colors";
+            mobOrders.className = "relative flex flex-col items-center gap-1 p-1.5 rounded-xl text-pastel-muted hover:text-pastel-rose transition-colors";
+            mobAdmin.className = "relative flex flex-col items-center gap-1 p-1.5 rounded-xl text-pastel-muted hover:text-pastel-rose transition-colors";
+
+            if (tab === 'home') {
+                homeView.classList.remove('hidden');
+                deskHome.className = "text-pastel-rose font-semibold transition-colors";
+                mobHome.className = "flex flex-col items-center gap-1 p-1.5 rounded-xl text-pastel-rose transition-colors";
+            } else if (tab === 'favorites') {
+                favView.classList.remove('hidden');
+                renderFavorites();
+                deskFav.className = "text-pastel-rose font-semibold transition-colors flex items-center gap-1.5";
+                mobFav.className = "relative flex flex-col items-center gap-1 p-1.5 rounded-xl text-pastel-rose transition-colors";
+            } else if (tab === 'admin') {
+                adminView.classList.remove('hidden');
+                renderAdminOrders();
+                deskAdmin.className = "text-pastel-rose font-semibold transition-colors flex items-center gap-1.5";
+                mobAdmin.className = "relative flex flex-col items-center gap-1 p-1.5 rounded-xl text-pastel-rose transition-colors";
+            } else {
+                ordersView.classList.remove('hidden');
+                renderOrders();
+                deskOrders.className = "text-pastel-rose font-semibold transition-colors flex items-center gap-1.5";
+                mobOrders.className = "relative flex flex-col items-center gap-1 p-1.5 rounded-xl text-pastel-rose transition-colors";
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function scrollToCatalog() {
+            switchTab('home');
+            setTimeout(() => {
+                document.getElementById('catalog-section').scrollIntoView({ behavior: 'smooth' });
+            }, 50);
+        }
+
+        function updateOrderBadges() {
+            const deskBadge = document.getElementById('desk-order-badge');
+            const deskAdminBadge = document.getElementById('desk-admin-badge');
+            const mobDot = document.getElementById('mob-order-dot');
+            const mobAdminDot = document.getElementById('mob-admin-dot');
+
+            if (orders.length > 0) {
+                deskBadge.textContent = orders.length;
+                deskBadge.classList.remove('hidden');
+                deskAdminBadge.textContent = orders.length;
+                deskAdminBadge.classList.remove('hidden');
+                mobDot.classList.remove('hidden');
+                mobAdminDot.classList.remove('hidden');
+            } else {
+                deskBadge.classList.add('hidden');
+                deskAdminBadge.classList.add('hidden');
+                mobDot.classList.add('hidden');
+                mobAdminDot.classList.add('hidden');
+            }
+        }
+
+        function getStatusBadgeClass(status) {
+            switch (status) {
+                case "Lunas / Diproses":
+                    return "bg-pastel-sage text-pastel-sageDark";
+                case "Sedang Dikirim":
+                    return "bg-pastel-lavender text-pastel-lavenderDark";
+                case "Selesai":
+                    return "bg-emerald-100 text-emerald-800";
+                default:
+                    return "bg-pastel-pink text-pastel-rose";
+            }
+        }
+
+        function renderOrders() {
+            const list = document.getElementById('orders-list');
+            if (!list) return;
+
+            if (orders.length === 0) {
+                list.innerHTML = `
+                    <div class="bg-white rounded-3xl p-10 text-center border border-pastel-pink/50 space-y-3">
+                        <div class="w-16 h-16 mx-auto rounded-full bg-pastel-lavender flex items-center justify-center text-pastel-lavenderDark">
+                            <i class="ph ph-receipt text-3xl"></i>
+                        </div>
+                        <h3 class="font-serif text-lg font-bold text-pastel-text">Belum Ada Pesanan</h3>
+                        <p class="text-xs text-pastel-muted max-w-xs mx-auto">Pesanan buket bunga yang dibuat akan otomatis tercatat dan muncul di sini.</p>
+                        <button onclick="switchTab('home')" class="mt-2 px-5 py-2.5 rounded-2xl bg-pastel-rose text-white text-xs font-semibold">
+                            Mulai Pilih Bunga
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = orders.map(order => {
+                const currentStatus = order.orderStatus || (order.isPaid ? "Lunas / Diproses" : "Menunggu Pembayaran");
+                const buyerName = (order.customer || 'Pelanggan').trim();
+                return `
+                <div class="bg-white rounded-3xl p-5 shadow-card border border-pastel-pink/50 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-pastel-ivory">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-bold text-pastel-rose">${order.id}</span>
+                                <span class="px-2.5 py-0.5 rounded-full bg-pastel-pink/50 text-pastel-text text-xs font-bold flex items-center gap-1">
+                                    <i class="ph-fill ph-user text-pastel-rose text-xs"></i> ${buyerName}
+                                </span>
+                            </div>
+                            <span class="text-[11px] text-pastel-muted block mt-0.5">${order.date}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${getStatusBadgeClass(currentStatus)}">
+                                ${currentStatus}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="space-y-1.5">
+                        ${(order.items || []).map(item => `
+                            <div class="flex justify-between text-xs">
+                                <span class="text-pastel-text font-medium">${item.name} <span class="text-[10px] px-1.5 py-0.5 rounded bg-pastel-ivory text-pastel-muted">${item.size}</span> <span class="text-pastel-muted">x${item.qty}</span></span>
+                                <span class="text-pastel-muted">${formatRupiah(item.price * item.qty)}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="bg-pastel-cream p-3 rounded-2xl text-[11px] text-pastel-muted space-y-1">
+                        <p><strong class="text-pastel-text">Nama Pemesan:</strong> ${buyerName} (${order.phone})</p>
+                        <p><strong class="text-pastel-text">Pengiriman:</strong> ${order.delivery}</p>
+                        ${order.address ? `<p><strong class="text-pastel-text">Alamat:</strong> ${order.address}</p>` : ''}
+                        <p><strong class="text-pastel-text">Metode Bayar:</strong> ${order.paymentMethod}</p>
+                        <p><strong class="text-pastel-text">Kartu Ucapan:</strong> "${order.note}"</p>
+                    </div>
+                    <div class="flex flex-wrap justify-between items-center gap-2 pt-1">
+                        <div>
+                            <span class="text-[11px] text-pastel-muted block">Total Pembayaran</span>
+                            <span class="text-sm font-bold text-pastel-rose">${formatRupiah(order.total)}</span>
+                        </div>
+                        ${currentStatus === "Menunggu Pembayaran" ? `
+                            <button onclick="confirmOrderPayment('${order.id}', false)" 
+                                    class="px-4 py-2 rounded-xl bg-pastel-rose hover:bg-pastel-pinkDark text-white text-xs font-semibold transition-colors flex items-center gap-1.5">
+                                <i class="ph-bold ph-check-circle"></i> Konfirmasi Sudah Bayar
+                            </button>
+                        ` : `
+                            <span class="text-xs font-semibold text-pastel-sageDark flex items-center gap-1">
+                                <i class="ph-fill ph-flower-lotus"></i> ${currentStatus}
+                            </span>
+                        `}
+                    </div>
+                </div>
+            `}).join('');
+        }
+
+        // 9B. LOGIKA KELOLA TOKO (ADMIN)
+        function setAdminFilter(status) {
+            activeAdminFilter = status;
+            renderAdminOrders();
+        }
+
+        function renderAdminOrders() {
+            const statsContainer = document.getElementById('admin-stats');
+            const filterContainer = document.getElementById('admin-status-filters');
+            const listContainer = document.getElementById('admin-orders-list');
+            if (!statsContainer || !filterContainer || !listContainer) return;
+
+            const normalizedOrders = orders.map(o => ({
+                ...o,
+                orderStatus: o.orderStatus || (o.isPaid ? "Lunas / Diproses" : "Menunggu Pembayaran")
+            }));
+
+            const totalCount = normalizedOrders.length;
+            const pendingCount = normalizedOrders.filter(o => o.orderStatus === "Menunggu Pembayaran").length;
+            const activeProcessCount = normalizedOrders.filter(o => o.orderStatus === "Lunas / Diproses" || o.orderStatus === "Sedang Dikirim").length;
+            const totalRevenue = normalizedOrders
+                .filter(o => o.orderStatus !== "Menunggu Pembayaran")
+                .reduce((sum, o) => sum + (o.total || 0), 0);
+
+            statsContainer.innerHTML = `
+                <div class="bg-white p-4 rounded-2xl border border-pastel-pink/50 shadow-2xs">
+                    <span class="text-[11px] text-pastel-muted block">Total Pesanan</span>
+                    <span class="font-serif text-xl sm:text-2xl font-bold text-pastel-text mt-0.5 block">${totalCount}</span>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-pastel-pink/50 shadow-2xs">
+                    <span class="text-[11px] text-pastel-muted block">Menunggu Bayar</span>
+                    <span class="font-serif text-xl sm:text-2xl font-bold text-pastel-rose mt-0.5 block">${pendingCount}</span>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-pastel-pink/50 shadow-2xs">
+                    <span class="text-[11px] text-pastel-muted block">Diproses / Dikirim</span>
+                    <span class="font-serif text-xl sm:text-2xl font-bold text-pastel-lavenderDark mt-0.5 block">${activeProcessCount}</span>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-pastel-pink/50 shadow-2xs">
+                    <span class="text-[11px] text-pastel-muted block">Omzet Terkonfirmasi</span>
+                    <span class="font-serif text-base sm:text-lg font-bold text-pastel-sageDark mt-1 block truncate">${formatRupiah(totalRevenue)}</span>
+                </div>
+            `;
+
+            const statuses = ["Semua", "Menunggu Pembayaran", "Lunas / Diproses", "Sedang Dikirim", "Selesai"];
+            filterContainer.innerHTML = statuses.map(st => {
+                const isActive = activeAdminFilter === st;
+                return `
+                    <button onclick="setAdminFilter('${st}')" 
+                            class="px-3.5 py-1.5 rounded-2xl text-xs font-semibold whitespace-nowrap transition-all ${
+                                isActive
+                                ? 'bg-pastel-rose text-white shadow-2xs'
+                                : 'bg-white text-pastel-muted hover:bg-pastel-pink/40 border border-pastel-pink/60'
+                            }">
+                        ${st}
+                    </button>
+                `;
+            }).join('');
+
+            const searchKeyword = (document.getElementById('admin-search-input')?.value || "").toLowerCase().trim();
+            const filtered = normalizedOrders.filter(o => {
+                const matchStatus = activeAdminFilter === "Semua" || o.orderStatus === activeAdminFilter;
+                const matchSearch = (o.id || "").toLowerCase().includes(searchKeyword) ||
+                                    (o.customer || "").toLowerCase().includes(searchKeyword) ||
+                                    (o.phone || "").toLowerCase().includes(searchKeyword);
+                return matchStatus && matchSearch;
+            });
+
+            if (filtered.length === 0) {
+                listContainer.innerHTML = `
+                    <div class="bg-white rounded-3xl p-10 text-center border border-pastel-pink/50 space-y-2">
+                        <div class="w-14 h-14 mx-auto rounded-full bg-pastel-pink/50 flex items-center justify-center text-pastel-rose">
+                            <i class="ph ph-storefront text-2xl"></i>
+                        </div>
+                        <h3 class="font-serif text-lg font-bold text-pastel-text">Belum Ada Pesanan di Filter Ini</h3>
+                        <p class="text-xs text-pastel-muted">Pesanan pelanggan baru akan otomatis tampil di halaman ini secara langsung.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            listContainer.innerHTML = filtered.map(order => `
+                <div class="bg-white rounded-3xl p-5 shadow-card border border-pastel-pink/60 space-y-4">
+                    <div class="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-pastel-ivory">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-sm font-bold text-pastel-rose">${order.id}</span>
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${getStatusBadgeClass(order.orderStatus)}">
+                                    ${order.orderStatus}
+                                </span>
+                            </div>
+                            <span class="text-[11px] text-pastel-muted block mt-0.5">${order.date}</span>
+                        </div>
+
+                        <!-- Kontrol Ubah Status Mudah untuk Pemula -->
+                        <div class="flex items-center gap-2">
+                            <select onchange="changeOrderStatus('${order.id}', this.value)" 
+                                    aria-label="Ubah status pesanan"
+                                    class="px-3 py-1.5 rounded-xl bg-pastel-cream border border-pastel-pink text-xs font-semibold text-pastel-text focus:outline-none focus:border-pastel-rose cursor-pointer">
+                                ${statuses.filter(s => s !== "Semua").map(st => `
+                                    <option value="${st}" ${order.orderStatus === st ? 'selected' : ''}>Status: ${st}</option>
+                                `).join('')}
+                            </select>
+                            <button onclick="deleteOrderRecord('${order.id}')" title="Hapus Pesanan"
+                                    class="p-2 rounded-xl bg-pastel-ivory hover:bg-red-50 text-pastel-muted hover:text-red-500 transition-colors">
+                                <i class="ph ph-trash text-base"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+                        <!-- Rincian Pelanggan & Kartu Ucapan -->
+                        <div class="md:col-span-6 bg-pastel-cream rounded-2xl p-3.5 text-xs space-y-1.5 border border-pastel-pink/40">
+                            <p><span class="text-pastel-muted">Pelanggan:</span> <strong class="text-pastel-text">${order.customer}</strong> (${order.phone})</p>
+                            <p><span class="text-pastel-muted">Pengiriman:</span> <strong class="text-pastel-text">${order.delivery}</strong></p>
+                            <p><span class="text-pastel-muted">Alamat:</span> <span class="text-pastel-text">${order.address || '-'}</span></p>
+                            <p><span class="text-pastel-muted">Pembayaran:</span> <strong class="text-pastel-rose">${order.paymentMethod}</strong></p>
+                            <div class="pt-1.5 mt-1 border-t border-pastel-pink/40">
+                                <span class="text-[11px] text-pastel-muted block">Isi Kartu Ucapan:</span>
+                                <p class="italic text-pastel-text font-medium mt-0.5">"${order.note}"</p>
+                            </div>
+                        </div>
+
+                        <!-- Daftar Bunga yang Dibeli -->
+                        <div class="md:col-span-6 flex flex-col justify-between bg-pastel-ivory/60 rounded-2xl p-3.5 border border-pastel-pink/30">
+                            <div class="space-y-2">
+                                <span class="text-[11px] font-bold text-pastel-muted uppercase tracking-wider block">Item Rangkaian Bunga</span>
+                                ${(order.items || []).map(item => `
+                                    <div class="flex items-center justify-between text-xs bg-white px-3 py-2 rounded-xl border border-pastel-pink/30">
+                                        <div>
+                                            <span class="font-bold text-pastel-text">${item.name}</span>
+                                            <span class="text-[10px] text-pastel-muted block">Ukuran: ${item.size} • Jumlah: ${item.qty}x</span>
+                                        </div>
+                                        <span class="font-semibold text-pastel-text">${formatRupiah(item.price * item.qty)}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+
+                            <div class="flex items-center justify-between pt-3 mt-3 border-t border-pastel-pink/50">
+                                <span class="text-xs font-semibold text-pastel-muted">Total Pesanan</span>
+                                <span class="text-base font-bold text-pastel-rose">${formatRupiah(order.total)}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function exportOrdersSummary() {
+            if (orders.length === 0) {
+                showToast("Belum ada pesanan untuk disalin");
+                return;
+            }
+            const lines = orders.map((o, idx) => {
+                const itemsText = (o.items || []).map(i => `${i.name} [${i.size}] x${i.qty}`).join(', ');
+                return `${idx + 1}. [${o.id}] ${o.customer} (${o.phone}) | ${itemsText} | Total: ${formatRupiah(o.total)} | Bayar: ${o.paymentMethod} | Status: ${o.orderStatus || 'Menunggu Pembayaran'} | Ucapan: "${o.note}"`;
+            });
+            const reportText = `REKAP PESANAN BLOOM & SOFT (${orders.length} Pesanan)\n====================================\n` + lines.join('\n');
+            copyToClipboard(reportText, "Rekap semua pesanan");
+        }
+
+        // 10. MODAL INFO & TOAST
+        function openInfoModal() {
+            const modal = document.getElementById('info-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeInfoModal() {
+            const modal = document.getElementById('info-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        async function forceManualSync() {
+            showToast("Menyegarkan data pesanan...");
+            if (window.CloudStore && typeof window.CloudStore.syncNow === 'function') {
+                await window.CloudStore.syncNow();
+            }
+            renderOrders();
+            renderAdminOrders();
+            showToast("Daftar pesanan sudah terbaru ✨");
+        }
+
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('opacity-0', '-translate-y-2');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', '-translate-y-2');
+            }, 2400);
+        }
+
+        // Inisialisasi saat halaman dimuat
+        window.addEventListener('DOMContentLoaded', () => {
+            loadLocalFallbackState();
+            renderCategories();
+            filterProducts();
+            updateFavoriteBadges();
+            updateOrderBadges();
+            updateCartUI();
+        });
+    </script>
+</body>
+</html>
